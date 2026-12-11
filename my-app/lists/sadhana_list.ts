@@ -1,6 +1,6 @@
 import { ListType } from "@/components/List"
 
-interface Steps {
+export interface Steps {
   name: string,
   action: string, 
   count?: number | null,
@@ -8,7 +8,7 @@ interface Steps {
   compass?: boolean,
   yt_link?: string,
 }
-interface SadhanaDetails{
+export interface SadhanaDetails{
   id: string, 
   name: string, 
   desc: string,
@@ -16,24 +16,11 @@ interface SadhanaDetails{
 }
 
 export const sadhana_list: ListType[] = [
-  {id: "test", name: "Tests", endpoint: "/sadhana/test"},
   {id: "panchabhuta_kriya", name: "Panchabhuta Kriya", endpoint: "/sadhana/panchabhuta_kriya"},
   {id: "ganesh_tapasya", name: "Ganesh Tapasya", endpoint: "/sadhana/ganesh_tapasya"}
 ]
 
 export const sadhana_details: Record<string, SadhanaDetails> = {
-  test: {
-    id: "test",
-    name: "Tests",
-    desc: "For tests of tools",
-    steps: [
-      {
-      name: "Timer Test",
-      action: "",
-      timers: 0.10,
-      }
-    ]
-  },
   panchabhuta_kriya: {
     id: "panchabhuta_kriya",
     name: "Panchabuta Kriya",

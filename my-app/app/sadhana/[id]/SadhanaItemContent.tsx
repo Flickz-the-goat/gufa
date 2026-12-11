@@ -12,13 +12,19 @@ import {
 import Timer from "@/components/Timer";
 import { sadhana_details } from "@/lists/sadhana_list";
 import  {CompassWidget}  from "@/components/CompassWidget";
+import { mini_sadhana_details } from "@/lists/mini_sadhana_list";
+import YtPlayer from "@/components/YtPlayer";
 
 export default function SadhanaItemPage() {
   const { id } = useParams<{ id: string }>();
   const [currentStep, setCurrentStep] = useState(0);
   const [bg, setBg] = useState<boolean>(false);
 
-  const sadhana = sadhana_details[id];
+  let sadhana = sadhana_details[id];
+
+  if(!sadhana){
+    sadhana = mini_sadhana_details[id]
+  }
 
   if (!sadhana) {
     return (
@@ -133,6 +139,12 @@ export default function SadhanaItemPage() {
             {step.timers != null && (
               <Timer minutes={step.timers} />
             )}
+
+            {
+              step.yt_link && (
+                <YtPlayer yt_link={step.yt_link}/>
+              )
+            }
 
             {step.count != null && (
               <div className="flex flex-col items-center gap-2 rounded-2xl bg-gray-900/40 px-6 py-7">
