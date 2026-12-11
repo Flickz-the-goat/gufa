@@ -42,13 +42,13 @@ function colorAt(t: number): Oklch {
 
   return STOPS[STOPS.length - 1][1];
 }
-
 // Status text for a score from 0 to 100.
 export function fireStatus(score: number): string {
   if (score < 20) return "Just a spark";
   if (score < 45) return "Catching slowly";
   if (score < 70) return "Looking good";
-  if (score < 90) return "Burning bright";
+ 
+ if (score < 90) return "Burning bright";
   return "Blazing";
 }
 

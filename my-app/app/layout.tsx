@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
+import { PrakritiProvider } from "@/lib/prakriti_context";
 
 const bricloage = Bricolage_Grotesque({
   variable: "--font-bricolage",
@@ -22,7 +23,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="max-h-screen max-w-screen flex flex-col overflow-auto text-white bg-gray-900 gap-2 font-bricolage-grotesque">
       <Navbar />
       <div className="flex-1 px-2">
-      {children}
+      <PrakritiProvider>
+        {children}
+      </PrakritiProvider>
       </div>
       </body>
     </html>

@@ -1,8 +1,10 @@
 import Fire from "./Fire";
+import { CtaCard } from "@/components/CtaCard";
 
 export default function BigCard(){
   const score = 50
   return (
+    <div className="space-y-2">
     <div className="flex px-2 py-6 rounded-3xl bg-gray-200/10 border border-gray-200/20 mt-2">
     <div>
     <Fire score={score} />
@@ -17,6 +19,9 @@ export default function BigCard(){
       <span className="text-xs font-semibold">Status</span>
       </div>
     </div>
+    </div>
+
+    <CtaCard score={score}/>
     </div>
   )
 }

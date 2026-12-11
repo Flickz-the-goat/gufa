@@ -1,24 +1,22 @@
 import BigCard from "@/components/BigCard";
-import { CtaCard } from "@/components/CtaCard";
+import DayView from "@/components/DayView";
 import MediumCard from "@/components/MediumCard";
+import SectionTitle from "@/components/SectionTitle";
 
 export default function Home() {
   return (
-    <section className="flex flex-col gap-6">
-    <div className="space-y-2">
+    <section className="flex flex-col gap-8">
     <BigCard />
-    <CtaCard />
+
+    <div className="flex flex-col gap-3 w-full">
+    <SectionTitle text="My Spaces"/>
+    <div className="flex gap-4">
+    <MediumCard name="Puranas" time_prakriti="Kapha-1" endpoint="/puranas"/>
+    <MediumCard name="Sadhana" time_prakriti="Vata-1" endpoint="/sadhana"/>
+    </div>
     </div>
 
-    <div className="flex flex-col gap-2 w-full">
-    <h2 className="text-sm font-semibold tracking-wide text-mauve-50 uppercase px-2">
-          My Spaces
-    </h2>   
-    <div className="flex gap-4">
-    <MediumCard name="Puranas" variant="secondary" endpoint="/puranas"/>
-    <MediumCard name="Sadhana" variant="primary" endpoint="/sadhana"/>
-    </div>
-    </div>
+    <DayView />
     </section>
   );
 }

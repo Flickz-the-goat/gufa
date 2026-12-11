@@ -1,3 +1,5 @@
+import { ListType } from "@/components/List"
+
 interface Steps {
   name: string,
   action: string, 
@@ -13,7 +15,11 @@ interface SadhanaDetails{
   steps: Steps[],
 }
 
-export const sadhana_list = ["test", "panchabhuta_kriya", "ganesh_tapasya"]
+export const sadhana_list: ListType[] = [
+  {id: "test", name: "Tests", endpoint: "/sadhana/test"},
+  {id: "panchabhuta_kriya", name: "Panchabhuta Kriya", endpoint: "/sadhana/panchabhuta_kriya"},
+  {id: "ganesh_tapasya", name: "Ganesh Tapasya", endpoint: "/sadhana/ganesh_tapasya"}
+]
 
 export const sadhana_details: Record<string, SadhanaDetails> = {
   test: {

@@ -3,3 +3,11 @@
 @theme inline {
   --font-bricolage-grotesque: var(--font-bricolage);
 }
+
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}

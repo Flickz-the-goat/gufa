@@ -1,21 +1,28 @@
-import { ArrowRight } from "lucide-react"
+"use client";
+import { PrakritiType, usePrakriti } from "@/lib/prakriti_context";
 import Link from "next/link"
+
 interface CardProps {
   name: string,
   endpoint: string,
-  variant: "primary" | "secondary"
+  time_prakriti: PrakritiType,
 }
-export default function MediumCard({name, endpoint, variant}: CardProps){
+
+export default function MediumCard({ name, endpoint, time_prakriti }: CardProps) {
+  const { timePrakriti } = usePrakriti()
+  const isActive = timePrakriti == time_prakriti
+
   return (
     <Link href={endpoint} className="min-h-fit flex-1">
-    <button className={`items-center flex flex-row px-4 py-6 text-2xl font-bold rounded-3xl w-full justify-center
-      ${variant == "primary" ? 
-      ("bg-[#403B32] text-white  border border-gray-200/20")
-    : 
-      ("text-white  bg-gray-200/10")}`}>
-
-    {name}
-    </button>
+      <button
+        className={`items-center flex flex-row px-4 py-6 
+          text-2xl font-bold rounded-3xl w-full justify-center border
+          ${isActive
+            ? "bg-white/15 text-white border-white/30"
+            : "bg-gray-200/10 text-gray-200 border-transparent"}`}
+      >
+        {name}
+      </button>
     </Link>
   )
 }

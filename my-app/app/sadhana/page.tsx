@@ -10,12 +10,12 @@ export default function SadhanaPage(){
           href="/"
           className="flex w-fit items-center gap-2 my-4 text-sm font-medium text-gray-400 transition-colors hover:text-white"
         >
-          <ArrowLeft size={18} />
+          <ArrowLeft size={14} />
           Home
         </Link>
 
 
-    <List list={sadhana_list} list_name="Sadhana's"/>
+    <List list={sadhana_list} list_name="Sadhana's" list_desc="Tapasya is a niyama"/>
     </section>
   )
 }
