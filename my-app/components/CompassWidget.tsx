@@ -336,15 +336,11 @@ export const CompassWidget = forwardRef<
       </div>
 
       {/* Heading */}
-      <div className="mt-1 text-center">
+      <div className="text-center">
         <p className="text-lg font-semibold tracking-widest text-white">
           {getDirection(heading)}
         </p>
-
-        <p className="text-xs tabular-nums text-gray-400">
-          {Math.round(heading)}°
-        </p>
-      </div>
+     </div>
 
       {/* Enable permission */}
       {showEnableButton && (

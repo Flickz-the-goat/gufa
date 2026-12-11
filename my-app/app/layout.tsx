@@ -19,7 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${bricloage.variable} h-full antialiased`}
     >
-      <body className="max-h-screen max-w-screen flex flex-col overflow-hidden text-white bg-gray-900 gap-2 font-bricolage-grotesque">
+      <body className="max-h-screen max-w-screen flex flex-col overflow-auto text-white bg-gray-900 gap-2 font-bricolage-grotesque">
       <Navbar />
       <div className="flex-1 px-2">
       {children}
