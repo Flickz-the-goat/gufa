@@ -1,5 +1,3 @@
-import BackButton from "./BackButton";
-
 export default function Navbar(){
   return (
     <nav className="
