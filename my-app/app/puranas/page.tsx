@@ -61,7 +61,9 @@ export default function BooksPage() {
 
   if(!books || loading){
     return (
-      <div></div>
+      <div className="w-full h-full flex items-center justify-center">
+      Loading...
+      </div>
     )
   }
 
