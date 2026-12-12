@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { X, Check, ArrowLeft, ArrowRight } from "lucide-react";
 import { apiUrl } from "@/lib/api-url";
 import { TodoList } from "@/lists/todo_list";
-
 
 interface LogModalProps {
   todoList: TodoList;
@@ -12,12 +11,23 @@ interface LogModalProps {
   onDone: () => void;
 }
 
-export default function LogModal({ todoList, onClose, onDone }: LogModalProps) {
+export default function LogModal({
+  todoList,
+  onClose,
+  onDone,
+}: LogModalProps) {
   const [index, setIndex] = useState(0);
   const [summary, setSummary] = useState<string[]>([]);
   const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const startX = useRef<number | null>(null);
+  const dragXRef = useRef(0);
+  const draggingRef = useRef(false);
+
+  const SWIPE_THRESHOLD = 100;
 
   const finished = index >= todoList.length;
   const currentItem = todoList[index];
@@ -33,6 +43,49 @@ export default function LogModal({ todoList, onClose, onDone }: LogModalProps) {
 
     setIndex((prev) => prev + 1);
     setDragX(0);
+    dragXRef.current = 0;
+  };
+
+  // Pointer events
+  const handlePointerDown = (
+    e: React.PointerEvent<HTMLDivElement>
+  ) => {
+    startX.current = e.clientX;
+    draggingRef.current = true;
+    setIsDragging(true);
+
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (
+    e: React.PointerEvent<HTMLDivElement>
+  ) => {
+    if (!draggingRef.current || startX.current === null) return;
+
+    const deltaX = e.clientX - startX.current;
+
+    dragXRef.current = deltaX;
+    setDragX(deltaX);
+  };
+
+  const handlePointerUp = () => {
+    if (!draggingRef.current) return;
+
+    draggingRef.current = false;
+    setIsDragging(false);
+
+    const distance = dragXRef.current;
+
+    if (distance > SWIPE_THRESHOLD) {
+      handleSwipe(true);
+    } else if (distance < -SWIPE_THRESHOLD) {
+      handleSwipe(false);
+    } else {
+      setDragX(0);
+    }
+
+    dragXRef.current = 0;
+    startX.current = null;
   };
 
   // Send today's log to backend
@@ -41,6 +94,7 @@ export default function LogModal({ todoList, onClose, onDone }: LogModalProps) {
     setError("");
 
     const now = new Date();
+
     const date = [
       now.getFullYear(),
       String(now.getMonth() + 1).padStart(2, "0"),
@@ -48,7 +102,7 @@ export default function LogModal({ todoList, onClose, onDone }: LogModalProps) {
     ].join("-");
 
     const completedCount = summary.filter((item) =>
-      item.endsWith("completed")
+      item.endsWith(" - completed")
     ).length;
 
     const dayScore =
@@ -102,6 +156,7 @@ export default function LogModal({ todoList, onClose, onDone }: LogModalProps) {
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-amber-500">
               Daily Journal
             </p>
+
             <h2 className="mt-1 text-xl font-semibold text-[#CDD6E0]">
               Log your Sadhana
             </h2>
@@ -118,15 +173,24 @@ export default function LogModal({ todoList, onClose, onDone }: LogModalProps) {
         {/* Progress */}
         <div className="mb-6">
           <div className="mb-2 flex justify-between text-xs text-[#626A79]">
-            <span>{finished ? "Review complete" : "Your progress"}</span>
-            <span>{index}/{todoList.length}</span>
+            <span>
+              {finished ? "Review complete" : "Your progress"}
+            </span>
+
+            <span>
+              {index}/{todoList.length}
+            </span>
           </div>
 
           <div className="h-1.5 overflow-hidden rounded-full bg-[#252936]">
             <div
               className="h-full rounded-full bg-amber-500 transition-all duration-300"
               style={{
-                width: `${todoList.length ? (index / todoList.length) * 100 : 100}%`,
+                width: `${
+                  todoList.length
+                    ? (index / todoList.length) * 100
+                    : 100
+                }%`,
               }}
             />
           </div>
@@ -134,17 +198,23 @@ export default function LogModal({ todoList, onClose, onDone }: LogModalProps) {
 
         {!finished ? (
           <>
-            {/* Swipe instructions */}
+            {/* Swipe Instructions */}
             <p className="mb-5 text-center text-sm text-[#626A79]">
               Swipe right if completed, left if not.
             </p>
 
             {/* Swipe Card */}
             <div
-              className="relative flex h-64 touch-pan-y select-none flex-col items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#252936] px-6 text-center"
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              className="relative flex h-64 touch-pan-y select-none cursor-grab active:cursor-grabbing flex-col items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#252936] px-6 text-center"
               style={{
                 transform: `translateX(${dragX}px) rotate(${dragX * 0.04}deg)`,
-                transition: dragX === 0 ? "transform 200ms ease" : "none",
+                transition: isDragging
+                  ? "none"
+                  : "transform 200ms ease, opacity 200ms ease",
                 opacity: Math.max(0.5, 1 - Math.abs(dragX) / 500),
               }}
             >
@@ -198,6 +268,7 @@ export default function LogModal({ todoList, onClose, onDone }: LogModalProps) {
             <div>
               <div className="mb-4 flex items-center gap-2">
                 <Check className="text-amber-500" size={20} />
+
                 <h3 className="text-lg font-semibold text-[#CDD6E0]">
                   Today's Summary
                 </h3>
@@ -205,7 +276,7 @@ export default function LogModal({ todoList, onClose, onDone }: LogModalProps) {
 
               <div className="max-h-64 space-y-2 overflow-y-auto">
                 {summary.map((item, i) => {
-                  const completed = item.endsWith("completed");
+                  const completed = item.endsWith(" - completed");
 
                   return (
                     <div
@@ -218,7 +289,9 @@ export default function LogModal({ todoList, onClose, onDone }: LogModalProps) {
 
                       <span
                         className={`text-xs font-medium ${
-                          completed ? "text-green-400" : "text-red-400"
+                          completed
+                            ? "text-green-400"
+                            : "text-red-400"
                         }`}
                       >
                         {completed ? "Completed" : "Not completed"}
@@ -238,7 +311,7 @@ export default function LogModal({ todoList, onClose, onDone }: LogModalProps) {
                   {todoList.length
                     ? Math.round(
                         (summary.filter((item) =>
-                          item.endsWith("completed")
+                          item.endsWith(" - completed")
                         ).length /
                           todoList.length) *
                           100
@@ -250,7 +323,9 @@ export default function LogModal({ todoList, onClose, onDone }: LogModalProps) {
             </div>
 
             {error && (
-              <p className="mt-4 text-sm text-red-400">{error}</p>
+              <p className="mt-4 text-sm text-red-400">
+                {error}
+              </p>
             )}
 
             {/* Log Button */}
@@ -267,4 +342,3 @@ export default function LogModal({ todoList, onClose, onDone }: LogModalProps) {
     </div>
   );
 }
-
