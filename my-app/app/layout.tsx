@@ -12,6 +12,10 @@ const bricloage = Bricolage_Grotesque({
 export const metadata: Metadata = {
   title: "Gufa",
   description: "My gufa",
+  icons: {
+    icon: "/icon.png",
+    apple: "/apple-icon.png"
+  }
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

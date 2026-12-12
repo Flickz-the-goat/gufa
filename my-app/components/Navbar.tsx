@@ -1,4 +1,5 @@
 import { Menu } from "lucide-react";
+import Link from "next/link";
 
 export default function Navbar(){
   return (
@@ -9,7 +10,7 @@ export default function Navbar(){
     <div
     className="flex gap-4 items-center justify-between"
     >
-  <h1 className="text-xl font-bold">Gufa</h1>
+  <Link href="/" className="text-xl font-bold">Gufa</Link>
 
     <button className="p-2 border-amber-500 rounded-md">
       <Menu />
