@@ -2,6 +2,7 @@ import BigCard from "@/components/BigCard";
 import DayView from "@/components/DayView";
 import MediumCard from "@/components/MediumCard";
 import SectionTitle from "@/components/SectionTitle";
+import Calendar from "@/components/Calendar";
 
 export default function Home() {
   return (
@@ -17,6 +18,7 @@ export default function Home() {
     </div>
 
     <DayView />
+    <Calendar />
     </section>
   );
 }
