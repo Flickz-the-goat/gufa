@@ -1,6 +1,13 @@
+"use client"
 import { ArrowUpLeft } from "lucide-react";
+import LogModal from "./LogModal";
+import { todo_list } from "@/lists/todo_list";
+import { useState } from "react";
 
 export function CtaCard({ score }: { score: number }) {
+  const [showLog, setShowLog] = useState(false)
+  const [disable, setDisabled] = useState(false)
+
   const colors = [
     "#E7B82D", // 0 - Yellow
     "#C78E2B", // 0.4 - Gold
@@ -16,12 +23,25 @@ export function CtaCard({ score }: { score: number }) {
     score >= 40 ? 1 : 0;
 
   return (
+    <>
     <button
       style={{ backgroundColor: colors[colorIndex] }}
       className="w-full rounded-full px-5 py-3 text-left text-lg font-semibold text-black active:scale-[0.95] transition-all duration-500 flex justify-between items-center"
+      disabled={disable}
+      onClick={() => setShowLog(true)}
     >
       <span>Feed the fire</span>
       <ArrowUpLeft />
     </button>
+    {
+      showLog && (
+        <LogModal 
+        todoList={todo_list}
+        onClose={() => setShowLog(false)}
+        onDone={() => setDisabled(true)}
+        />
+      )
+    }
+    </>
   );
 }
