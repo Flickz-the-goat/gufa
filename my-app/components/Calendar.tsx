@@ -3,15 +3,10 @@
 import { apiUrl } from "@/lib/api-url";
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Logs, useLogs } from "@/lib/log_context";
 
-interface Logs {
-  id: number;
-  date: string;
-  day_score: number;
-  summary: string;
-}
-
-interface Day {
+interface Day
+ {
   date: string;
   log?: Logs;
 }
@@ -26,7 +21,7 @@ const getDateKey = (date: Date) => {
   return `${year}-${month}-${day}`;
 };
 
-const normalizeDate = (date: string) => {
+export const normalizeDate = (date: string) => {
   // Support YYYY-MM-DD and ISO datetime strings
   if (/^\d{4}-\d{2}-\d{2}/.test(date)) {
     return date.slice(0, 10);
@@ -54,13 +49,11 @@ const getIntensity = (day_score?: number) => {
 };
 
 export default function Calendar() {
-  const [logs, setLogs] = useState<Logs[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
   const [viewDate, setViewDate] = useState<Date | null>(null);
   const [today, setToday] = useState<Date | null>(null);
+
+  const {logs, error, loading} = useLogs();
 
   useEffect(() => {
     const init = () => {
@@ -70,42 +63,6 @@ export default function Calendar() {
       setViewDate(new Date(now.getFullYear(), now.getMonth(), 1));
     }
     init()
-  }, []);
-
-  // Fetch logs
-  useEffect(() => {
-    const getLogs = async () => {
-      try {
-        const response = await fetch(apiUrl("/logs"));
-
-        if (!response.ok) {
-          throw new Error("Failed to get logs");
-        }
-
-        const data = await response.json();
-
-        const rawLogs = Array.isArray(data) ? data : data.logs ?? [];
-
-        const normalizedLogs: Logs[] = rawLogs.map((log: Logs) => ({
-          id: log.id,
-          date: normalizeDate(log.date),
-          day_score: Number(log.day_score ?? 0),
-          summary: log.summary ?? "",
-        }));
-
-        setLogs(normalizedLogs);
-      } catch (err) {
-        console.error("Calendar error:", err);
-
-        setError(
-          err instanceof Error ? err.message : "Something went wrong."
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    getLogs();
   }, []);
 
   if (!today || !viewDate || loading) {
@@ -173,12 +130,6 @@ export default function Calendar() {
   const monthName = viewDate.toLocaleDateString("en-US", {
     month: "long",
     year: "numeric",
-  });
-
-  const monthLogs = logs.filter((log) => {
-    const date = new Date(`${log.date}T12:00:00`);
-
-    return date.getFullYear() === year && date.getMonth() === month;
   });
 
   return (
@@ -254,13 +205,14 @@ export default function Calendar() {
                 }`}
                 aria-pressed={isSelected}
                 onClick={() => setSelected(isSelected ? null : day.date)}
-                className={`h-full w-full rounded-lg outline-none transition-all duration-150 hover:scale-110 hover:ring-1 hover:ring-white/70 focus-visible:ring-2 focus-visible:ring-white/70 ${getIntensity(
+                className={`h-full w-full rounded-lg outline-none transition-all duration-300 
+                  hover:scale-110 hover:ring-1 hover:ring-white/70 focus-visible:ring-2 focus-visible:ring-white/70 ${getIntensity(
                   day.log?.day_score
                 )} ${isFuture ? "opacity-40" : ""} ${
                   isToday && !isSelected
                     ? "ring-1 ring-inset ring-amber-500/40"
                     : ""
-                } ${isSelected ? "z-10 scale-110 ring-2 ring-amber-500" : ""}`}
+                } ${isSelected ? "z-10 scale-110 ring-2 ring-white/70" : ""}`}
               />
 
               {/* Tooltip */}

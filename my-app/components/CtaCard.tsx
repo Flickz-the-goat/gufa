@@ -26,9 +26,10 @@ export function CtaCard({ score }: { score: number }) {
     <>
     <button
       style={{ backgroundColor: colors[colorIndex] }}
-      className="w-full rounded-full px-5 py-3 text-left text-lg font-semibold text-black active:scale-[0.95] transition-all duration-500 flex justify-between items-center"
-      disabled={disable}
+      className="w-full rounded-full px-5 py-3 text-left text-lg 
+      font-semibold text-black active:scale-[0.90] transition-all duration-500 flex justify-between items-center"
       onClick={() => setShowLog(true)}
+      disabled={disable}
     >
       <span>Feed the fire</span>
       <ArrowUpLeft />
