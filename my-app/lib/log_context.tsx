@@ -61,7 +61,7 @@ export function LogsProvider({ children }: { children: ReactNode }) {
           summary: log.summary ?? "",
         }});
 
-        setAverageScore(score_sum / normalizedLogs.length);
+        setAverageScore(Math.round(score_sum / normalizedLogs.length));
         setLogs(normalizedLogs);
       } catch (err) {
         console.error("Logs error:", err);

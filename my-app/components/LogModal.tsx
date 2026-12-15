@@ -107,7 +107,7 @@ export default function LogModal({
 
     const dayScore =
       todoList.length > 0
-        ? (completedCount / todoList.length) * 100
+        ? Math.round((completedCount / todoList.length) * 100)
         : 0;
 
     try {
