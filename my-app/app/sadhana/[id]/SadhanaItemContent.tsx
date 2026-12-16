@@ -146,6 +146,14 @@ export default function SadhanaItemPage() {
               )
             }
 
+            {
+              step.mantra && (
+                <div className="p-2 text-xl font-bold text-white bg-gray-900/40">
+                  {step.mantra}
+                </div>
+              )
+            }
+
             {step.count != null && (
               <div className="flex flex-col items-center gap-2 rounded-2xl bg-gray-900/40 px-6 py-7">
                 <p className="text-5xl font-bold tabular-nums text-white">

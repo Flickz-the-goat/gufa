@@ -13,6 +13,10 @@ export const todo_list: TodoList = [
     completed: false,
   },
   {
+    name: "Navgraha mantras",
+    completed: false,
+  },
+  {
     name: "Ganesh Pooja",
     completed: false,
   },
@@ -23,7 +27,6 @@ export const todo_list: TodoList = [
   {
     name: "Pitru Shanti",
     completed: false,
-  }
-
+  },
 ]
 

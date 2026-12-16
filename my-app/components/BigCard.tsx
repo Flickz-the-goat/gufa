@@ -2,25 +2,19 @@
 import { useLogs } from "@/lib/log_context";
 import Fire from "./Fire";
 import { CtaCard } from "@/components/CtaCard";
+import { useState, useEffect } from "react";
+import { getHinduTithi, TithiType } from "@/lib/tithi";
 
 export default function BigCard(){
   const {average_score} = useLogs();
-  const getStatus = () => {
-    if(average_score <= 20){
-        return "Burning low"
+  const [tithi, setTithi] = useState<TithiType>()
+  useEffect(() => {
+    const getTithi = () => {
+     setTithi(getHinduTithi());
     }
-    else if (average_score <= 50){
-        return "Burning a bit"
-    }
-    else if (average_score <= 75){
-        return "Burning bright"
-    }
-    else {
-      return "Blue, like baba ji's fire"
-    }
-  }
 
-  const status = getStatus()
+    getTithi()
+  }, [])
 
   return (
     <div className="space-y-2">
@@ -35,7 +29,10 @@ export default function BigCard(){
       </div>
       <div className="space-x-2">
       <span className="text-xs rounded-full border-gray-200/30 border px-2 py-1">{average_score}%</span>
-      <span className="text-xs font-semibold">{status}</span>
+      <span className={`text-xs font-semibold ${
+        tithi?.tithiName === "Saptami" || tithi?.tithiName == "Chaturdashi" ? 
+          ("bg-amber-500/40") : ("")
+      }`}>{tithi?.fullName}</span>
       </div>
     </div>
     </div>

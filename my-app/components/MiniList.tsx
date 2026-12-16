@@ -17,8 +17,6 @@ interface ListProps {
   search?: boolean;
 }
 
-const PAGE_SIZE = 10;
-
 export default function MiniList({
   list,
   list_name,
@@ -27,7 +25,7 @@ export default function MiniList({
 }: ListProps) {
 
   return (
-    <section className="w-full space-y-2">
+    <section className="w-full space-y-2 pb-6">
       <SectionTitle text={list_name} />
       <p className="px-2 text-sm text-gray-400">{list_desc}</p>
 

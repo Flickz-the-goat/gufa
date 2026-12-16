@@ -7,6 +7,7 @@ export interface Steps {
   timers?: number | null,
   compass?: boolean,
   yt_link?: string,
+  mantra?: string,
 }
 export interface SadhanaDetails{
   id: string, 
