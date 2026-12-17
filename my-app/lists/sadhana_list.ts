@@ -111,7 +111,7 @@ export const sadhana_details: Record<string, SadhanaDetails> = {
         name: "Mantra Jaap",
         action: "Chant the secret mantra",
         count: 5000, 
-        timers: 45
+        timers: 35
       }, 
       {
         name: "Pardakshina, and Squats",
