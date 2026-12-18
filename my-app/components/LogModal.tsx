@@ -1,7 +1,15 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { X, Check, ArrowLeft, ArrowRight } from "lucide-react";
+import {
+  X,
+  Check,
+  ArrowLeft,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  CalendarDays,
+} from "lucide-react";
 import { apiUrl } from "@/lib/api-url";
 import { TodoList } from "@/lists/todo_list";
 
@@ -17,6 +25,7 @@ export default function LogModal({
   onDone,
 }: LogModalProps) {
   const [index, setIndex] = useState(0);
+  const [offset, setOffset] = useState(0);
   const [summary, setSummary] = useState<string[]>([]);
   const [dragX, setDragX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -31,6 +40,30 @@ export default function LogModal({
 
   const finished = index >= todoList.length;
   const currentItem = todoList[index];
+
+  // Calculate selected date using local time
+  const getSelectedDate = () => {
+    const date = new Date();
+    date.setDate(date.getDate() + offset);
+    return date;
+  };
+
+  const selectedDate = getSelectedDate();
+
+  const formattedDate = selectedDate.toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+
+  const dateString = [
+    selectedDate.getFullYear(),
+    String(selectedDate.getMonth() + 1).padStart(2, "0"),
+    String(selectedDate.getDate()).padStart(2, "0"),
+  ].join("-");
+
+  const isToday = offset === 0;
 
   // Record swipe result
   const handleSwipe = (completed: boolean) => {
@@ -88,18 +121,10 @@ export default function LogModal({
     startX.current = null;
   };
 
-  // Send today's log to backend
+  // Save log for selected date
   const logToday = async () => {
     setLoading(true);
     setError("");
-
-    const now = new Date();
-
-    const date = [
-      now.getFullYear(),
-      String(now.getMonth() + 1).padStart(2, "0"),
-      String(now.getDate()).padStart(2, "0"),
-    ].join("-");
 
     const completedCount = summary.filter((item) =>
       item.endsWith(" - completed")
@@ -117,14 +142,14 @@ export default function LogModal({
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          date,
+          date: dateString,
           day_score: dayScore,
           summary: summary.join(", "),
         }),
       });
 
       if (!response.ok) {
-        throw new Error("Failed to save today's log.");
+        throw new Error("Failed to save log.");
       }
 
       onDone();
@@ -151,23 +176,57 @@ export default function LogModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="mb-6 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-amber-500">
-              Daily Journal
-            </p>
+        <div className="mb-6">
+          <div className="mb-5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-[0.2em] text-amber-500">
+                Daily Journal
+              </p>
 
-            <h2 className="mt-1 text-xl font-semibold text-[#CDD6E0]">
-              Log your Sadhana
-            </h2>
+              <h2 className="mt-1 text-xl font-semibold text-[#CDD6E0]">
+                Log your Sadhana
+              </h2>
+            </div>
+
+            <button
+              onClick={onClose}
+              className="rounded-full p-2 text-[#626A79] transition hover:bg-white/10 hover:text-white"
+            >
+              <X size={20} />
+            </button>
           </div>
 
-          <button
-            onClick={onClose}
-            className="rounded-full p-2 text-[#626A79] transition hover:bg-white/10 hover:text-white"
-          >
-            <X size={20} />
-          </button>
+          {/* Date Toolbar */}
+          <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#252936] px-3 py-2">
+            <button
+              onClick={() => setOffset((prev) => prev - 1)}
+              className="rounded-lg p-2 text-[#CDD6E0] transition hover:bg-white/10"
+              aria-label="Previous day"
+            >
+              <ChevronLeft size={20} />
+            </button>
+
+            <div className="flex items-center gap-2 text-center">
+              <div>
+                <p className="text-sm font-medium text-[#CDD6E0]">
+                  {isToday ? "Today" : formattedDate}
+                </p>
+
+                <p className="text-[11px] text-[#626A79]">
+                  {isToday ? formattedDate : ""}
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setOffset((prev) => Math.min(0, prev + 1))}
+              disabled={isToday}
+              className="rounded-lg p-2 text-[#CDD6E0] transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-20"
+              aria-label="Next day"
+            >
+              <ChevronRight size={20} />
+            </button>
+          </div>
         </div>
 
         {/* Progress */}
@@ -269,9 +328,15 @@ export default function LogModal({
               <div className="mb-4 flex items-center gap-2">
                 <Check className="text-amber-500" size={20} />
 
-                <h3 className="text-lg font-semibold text-[#CDD6E0]">
-                  Today's Summary
-                </h3>
+                <div>
+                  <h3 className="text-lg font-semibold text-[#CDD6E0]">
+                    Daily Summary
+                  </h3>
+
+                  <p className="text-xs text-[#626A79]">
+                    {formattedDate}
+                  </p>
+                </div>
               </div>
 
               <div className="max-h-64 space-y-2 overflow-y-auto">
@@ -334,7 +399,13 @@ export default function LogModal({
               disabled={loading}
               className="mt-6 w-full rounded-xl bg-amber-500 py-3 font-semibold text-[#171a23] transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loading ? "Saving..." : "Log Today"}
+              {loading
+                ? "Saving..."
+                : `Log ${isToday ? "Today" : selectedDate.toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}`}
             </button>
           </>
         )}
@@ -342,3 +413,4 @@ export default function LogModal({
     </div>
   );
 }
+
