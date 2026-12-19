@@ -78,7 +78,7 @@ export default function BooksPage() {
           <ArrowLeft size={14} />
           Home
         </Link>
-    <List list={books} list_name="Purana's" list_desc="The puranas are the source of knowledge"/>
+    <List list={books} list_name="Purana's" list_desc="The puranas are the source of knowledge" search={true}/>
     </section>
   )
 

@@ -55,6 +55,9 @@ export default function List({
 
   return (
     <section className="w-full space-y-2">
+     <SectionTitle text={list_name} />
+      <p className="px-2 text-sm text-gray-400">{list_desc}</p>
+
       {search && (
         <div className="relative my-4">
           <Search
@@ -76,9 +79,7 @@ export default function List({
         </div>
       )}
 
-      <SectionTitle text={list_name} />
-      <p className="px-2 text-sm text-gray-400">{list_desc}</p>
-
+ 
       <div className="mt-2 flex flex-col">
         {visibleItems.map((item) => (
           <Link
@@ -99,7 +100,7 @@ export default function List({
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-gray-200/15 pt-4">
+        <div className="flex items-center justify-between border-t border-gray-200/15 py-4 mb-4">
           <span className="text-sm text-gray-400">
             Page {activePage} of {totalPages}
           </span>
