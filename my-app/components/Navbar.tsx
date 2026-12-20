@@ -27,6 +27,11 @@ export default function Navbar() {
       name: "Puranas",
       endpoint: "/puranas",
     },
+    {
+      id: "downloads",
+      name: "Downloads",
+      endpoint: "/downloads"
+    }
   ];
 
   const startPress = (bookId: number) => {

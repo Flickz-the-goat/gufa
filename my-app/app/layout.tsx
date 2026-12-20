@@ -6,6 +6,12 @@ import { PrakritiProvider } from "@/lib/prakriti_context";
 import { LogsProvider } from "@/lib/log_context";
 import { StatusProvider } from "@/lib/status_context";
 
+import "@fontsource/lora/400.css";
+import "@fontsource/lora/600.css";
+
+import "@fontsource/noto-serif-devanagari/400.css";
+import "@fontsource/noto-serif-devanagari/600.css";
+
 const bricloage = Bricolage_Grotesque({
   variable: "--font-bricolage",
   subsets: ["latin"],
