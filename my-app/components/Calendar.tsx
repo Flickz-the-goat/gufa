@@ -140,7 +140,7 @@ export default function Calendar() {
 
       {/* Contribution Graph*/}
       <div
-        className="mt-6 grid max-w-md grid-flow-col gap-2 px-2"
+        className="mt-6 grid max-w-md grid-flow-col gap-x-2 gap-y-1 px-2"
         style={{
           gridTemplateColumns: `auto repeat(${weekCount}, minmax(0, 1fr))`,
           gridTemplateRows: "repeat(7, auto)",
@@ -210,7 +210,7 @@ export default function Calendar() {
                   day.log?.day_score
                 )} ${isFuture ? "opacity-40" : ""} ${
                   isToday && !isSelected
-                    ? "ring-1 ring-inset ring-amber-500/40"
+                    ? "ring-2 ring-inset ring-amber-500 bg-amber-500/60"
                     : ""
                 } ${isSelected ? "z-10 scale-110 ring-2 ring-white/70" : ""}`}
               />
@@ -230,9 +230,15 @@ export default function Calendar() {
                         {day.log.day_score}%
                       </p>
 
-                      <p className="mt-2 whitespace-normal break-words text-xs leading-relaxed text-[#CDD6E0]">
-                        {day.log.summary || "No summary available."}
-                      </p>
+                      <div className="mt-2 space-y-1 text-xs leading-relaxed text-[#CDD6E0]">
+                        {day.log.summary
+                          ? day.log.summary.split(",").map((item, index) => (
+                              <p key={index} className="break-words">
+                                {item.trim()}
+                              </p>
+                            ))
+                          : "No summary available."}
+                      </div>                    
                     </>
                   ) : (
                     <p className="mt-2 text-xs text-[#626A79]">

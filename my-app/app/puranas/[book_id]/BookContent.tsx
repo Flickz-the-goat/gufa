@@ -42,8 +42,8 @@ export default function BookContent() {
             pages_list.push({
               id: page.id, 
               name: `Page ${page.id}`,
-              endpoint: `/puranas/${page.book_id}/${page.page_number}`
-            })
+              endpoint: `/puranas/${page.book_id}/${page.page_number}`,
+           })
           })
 
           setPages(pages_list)

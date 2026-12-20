@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { apiUrl } from "@/lib/api-url";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Text } from "lucide-react";
+import { useStatus } from "@/lib/status_context";
 
 interface Translation
  {
@@ -27,18 +28,12 @@ interface PageContent {
   content: TextEntry[];
 }
 
-interface BookPage {
-  id: number;
-  book_id: number;
-  page_number: number;
-}
-
 export default function Page(){
   const {page_id} = useParams<{page_id: string}>()
 
   const [page, setPage] = useState<PageContent | null>(null);
-  const [bookPages, setBookPages] = useState<BookPage[]>([]);
   const [loading, setLoading] = useState<boolean>(true)
+  const {updateStatus} = useStatus()
 
   useEffect(() => {
     const controller = new AbortController();
@@ -74,6 +69,17 @@ export default function Page(){
     return () => controller.abort();
   }, [page_id]);
 
+
+useEffect(() => {
+  if (!page) return;
+
+  updateStatus({
+    book_id: page.book_id,
+    page_num: page.page_number,
+    endpoint: window.location.pathname,
+  });
+
+}, [page, page_id, updateStatus]);
 
   if(!page || loading){
     return (
