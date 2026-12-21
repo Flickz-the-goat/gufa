@@ -148,7 +148,9 @@ export default function SadhanaItemPage() {
 
             {
               step.mantra && (
-                <div className="p-2 text-xl font-bold text-white bg-gray-900/40">
+                <div className="whitespace-pre-line p-2 text-xl font-bold text-white bg-gray-900/40
+                max-h-48 overflow-scroll
+                ">
                   {step.mantra}
                 </div>
               )

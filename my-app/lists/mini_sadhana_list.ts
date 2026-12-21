@@ -1,14 +1,29 @@
 import { ListType } from "@/components/List"
 import { SadhanaDetails } from "./sadhana_list"
+import { devi_stuti_translated } from "@/lib/devi_stuti_translation"
 
 
 export const mini_sadhana_list: ListType[] = [
   {id: "ganesh_pooja", name: "Ganesh Pooja", endpoint: "/sadhana/ganesh_pooja"},
+  {id: "devi_stuti", name: "Devi Mahamaya Stuti", endpoint: "/sadhana/devi_stuti"},
   {id: "navagraha_mantra", name: "Navagraha Mantra", endpoint: "/sadhana/navagraha_mantra"},
   {id: "yogamaya_kriya", name: "Yogamaya Kriya", endpoint: "/sadhana/yogamaya_kriya"}
 ]
 
 export const mini_sadhana_details: Record<string, SadhanaDetails> = {
+  "devi_stuti": {
+    id: "devi_stuti",
+    name: "Devi Mahamaya Stuti",
+    desc: "Devi Mahamaya Stuti sung by the Vedas",
+    steps: [
+      {
+        name: "Stuti Video",
+        action: "",
+        yt_link: "https://www.youtube.com/watch?v=ZRrgkMcMIIg",
+        mantra: devi_stuti_translated,
+      }
+    ]
+  },
   "ganesh_pooja": {
     id: "ganesh_pooja",
     name: "Ganesh Pooja",
