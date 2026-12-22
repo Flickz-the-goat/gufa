@@ -17,7 +17,7 @@ export const todo_list: TodoList = [
     completed: false,
   },
   {
-    name: "Ganesh Pooja",
+    name: "Devi Stuti",
     completed: false,
   },
   {
