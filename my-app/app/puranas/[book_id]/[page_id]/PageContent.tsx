@@ -1,13 +1,13 @@
-'use client'
+"use client";
+
 import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import { apiUrl } from "@/lib/api-url";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Text } from "lucide-react";
+import { ChevronLeft, ChevronRight, List } from "lucide-react";
 import { useStatus } from "@/lib/status_context";
 
-interface Translation
- {
+interface Translation {
   id: number;
   text_id: number;
   translation: string;
@@ -28,22 +28,27 @@ interface PageContent {
   content: TextEntry[];
 }
 
-export default function Page(){
-  const {page_id} = useParams<{page_id: string}>()
+export default function Page() {
+  const { page_id } = useParams<{ page_id: string }>();
 
   const [page, setPage] = useState<PageContent | null>(null);
-  const [loading, setLoading] = useState<boolean>(true)
-  const {updateStatus} = useStatus()
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const { updateStatus } = useStatus();
 
   useEffect(() => {
     const controller = new AbortController();
 
     async function fetchPage() {
+      setLoading(true);
+      setError("");
+      setPage(null);
+
       try {
-        const response = await fetch(
-          apiUrl(`/pages/${page_id}/content`),
-          { signal: controller.signal }
-        );
+        const response = await fetch(apiUrl(`/pages/${page_id}/content`), {
+          signal: controller.signal,
+        });
 
         if (!response.ok) {
           throw new Error("Failed to load page");
@@ -54,10 +59,11 @@ export default function Page(){
         if (controller.signal.aborted) return;
 
         setPage(data);
-
       } catch (err) {
         if (controller.signal.aborted) return;
-     } finally {
+
+        setError(err instanceof Error ? err.message : "Something went wrong.");
+      } finally {
         if (!controller.signal.aborted) {
           setLoading(false);
         }
@@ -69,37 +75,49 @@ export default function Page(){
     return () => controller.abort();
   }, [page_id]);
 
+  useEffect(() => {
+    if (!page || page.page_id !== Number(page_id)) return;
 
-useEffect(() => {
-  if (!page) return;
+    updateStatus({
+      book_id: page.book_id,
+      page_num: page.page_number,
+      endpoint: window.location.pathname,
+    });
+  }, [page, page_id, updateStatus]);
 
-  updateStatus({
-    book_id: page.book_id,
-    page_num: page.page_number,
-    endpoint: window.location.pathname,
-  });
-
-}, [page, page_id, updateStatus]);
-
-  if(!page || loading){
+  if (error) {
     return (
-     <div className="min-h-screen bg-[#151e2c] flex items-center justify-center">
-        <p className="text-gray-400">Loading page...</p>
+      <div className="flex min-h-[60dvh] items-center justify-center">
+        <p className="text-sm text-destructive">{error}</p>
       </div>
-    )
+    );
   }
+
+  if (!page || loading) {
+    return (
+      <div className="flex min-h-[60dvh] items-center justify-center">
+        <p className="text-sm text-muted-foreground">Loading page...</p>
+      </div>
+    );
+  }
+
   const previousPage = Number(page_id) - 1;
   const nextPage = Number(page_id) + 1;
 
   return (
-    <>
-      <article className="py-6 space-y-8">
+    <section className="bg-background text-foreground">
+      {/* Scripture */}
+      <article className="space-y-8 pb-20 pt-4">
         {page.content.map((entry) => {
           if (entry.type === "title") {
             return (
               <h2
                 key={entry.id}
-                className="text-2xl font-medium text-center border-b border-white/15 pb-4"
+                className="
+                  border-b border-hero pb-5 text-center
+                  font-scripture text-2xl font-semibold
+                  leading-relaxed
+                "
               >
                 {entry.text}
               </h2>
@@ -110,7 +128,7 @@ useEffect(() => {
             return (
               <p
                 key={entry.id}
-                className="text-xl font-medium text-amber-500 text-center"
+                className="text-center font-scripture text-xl font-semibold text-hero"
               >
                 {entry.text}
               </p>
@@ -120,16 +138,22 @@ useEffect(() => {
           return (
             <section
               key={entry.id}
-              className="space-y-5 border-b border-white/15 pb-8 last:border-0"
+              className="space-y-4 border-b border-border pb-7 last:border-0"
             >
               {/* Sanskrit */}
-              <p className="font-serif text-2xl leading-[1.9] text-gray-100">
+              <p
+                lang="sa"
+                className="font-scripture text-2xl leading-[1.9] text-foreground"
+              >
                 {entry.text}
               </p>
 
-              {/* Translation */}
+              {/* English translation */}
               {entry.translation && (
-                <p className="text-base leading-7 text-gray-400">
+                <p
+                  lang="en"
+                  className="font-reading text-base leading-[1.85] text-muted-foreground"
+                >
                   {entry.translation.translation}
                 </p>
               )}
@@ -138,46 +162,59 @@ useEffect(() => {
         })}
       </article>
 
-      <footer className="fixed bottom-0 left-0 z-30 w-full border-t border-white/15 bg-[#151e2c]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-3">
-
-        <div className="flex gap-2">
+      {/* Page navigation — above the main BottomNav */}
+      <footer
+        className="
+        pointer-events-none fixed inset-x-0
+        bottom-8
+        z-30 mx-auto flex w-full max-w-lg
+        items-center justify-between px-5
+      "
+      >
+        {/* Previous page */}
+        {page.page_number > 1 ? (
           <Link
-            href={`/puranas/${page.book_id}`}
-            className="flex items-center text-sm font-medium text-gray-200/10 border rounded-lg p-2 size-8"
-          >
-          <Text className="size-4"/>
-          </Link>
-        {
-          page.page_number !== 1 && (<Link
             href={`/puranas/${page.book_id}/${previousPage}`}
             aria-label="Previous page"
-            className="flex size-8 items-center gap-2 rounded-lg border border-gray-400 p-2 text-gray-400"
+            className="
+            pointer-events-auto grid size-14 place-items-center
+            rounded-full bg-primary text-primary-foreground
+            shadow-lg transition-transform active:scale-90
+          "
           >
-            <ChevronLeft size={20} />
+            <ChevronLeft size={26} />
           </Link>
-          )
-        }
-        </div>
+        ) : (
+          <button
+            type="button"
+            disabled
+            aria-label="Previous page"
+            className="
+            grid size-14 place-items-center rounded-full
+            bg-primary text-primary-foreground opacity-30
+          "
+          >
+            <ChevronLeft size={26} />
+          </button>
+        )}
 
-          {/* Page number */}
-          <span className="text-sm text-gray-400">
+        {/* Next page */}
+        <Link
+          href={`/puranas/${page.book_id}/${nextPage}`}
+          aria-label="Next page"
+          className="
+            pointer-events-auto flex h-14 items-center justify-center
+            gap-3 rounded-full bg-primary px-5 text-primary-foreground
+            shadow-lg transition-transform active:scale-90
+          "
+        >
+          <span className="whitespace-nowrap text-sm font-bold">
             Page {page.page_number}
           </span>
 
-          {/* Next */}
-          <Link
-            href={`/puranas/${page.book_id}/${nextPage}`}
-            aria-label="Next page"
-            className="flex size-8 items-center gap-2 rounded-lg bg-amber-500 p-2 text-amber-500"
-          >
-            <ChevronRight className="size-4 stroke-black" />
-          </Link>
-
-        </div>
+          <ChevronRight size={26} className="shrink-0" />
+        </Link>
       </footer>
-    </>
+    </section>
   );
 }
-
-

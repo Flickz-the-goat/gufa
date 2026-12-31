@@ -1,54 +1,51 @@
-"use client";
-
-import { useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  ChevronRight,
-  ChevronLeft,
-  Search,
-} from "lucide-react";
-import SectionTitle from "./SectionTitle";
-import { ListType } from "./List";
+import { ArrowRight } from "lucide-react";
+import type { ListType } from "./List";
 
 interface ListProps {
   list: ListType[];
   list_name: string;
-  list_desc: string;
-  search?: boolean;
+  list_desc?: string;
 }
 
-export default function MiniList({
-  list,
-  list_name,
-  list_desc,
-  search,
-}: ListProps) {
-
+export default function MiniList({ list, list_name, list_desc }: ListProps) {
   return (
-    <section className="w-full space-y-2 pb-6">
-      <SectionTitle text={list_name} />
-      <p className="px-2 text-sm text-gray-400">{list_desc}</p>
+    <section className="flex w-full flex-col gap-3">
+      <h2 className="text-xs font-bold uppercase tracking-[0.2em]">
+        {list_name}
+      </h2>
 
-      <div className="mt-2 flex flex-col">
+      {list_desc && (
+        <p className="text-sm text-muted-foreground">{list_desc}</p>
+      )}
+
+      <div className="flex flex-col border-t border-border">
         {list.map((item) => (
           <Link
             href={item.endpoint}
             key={item.id}
-            className="flex items-center justify-between border-b border-gray-200/15 
-            px-2 py-4 text-xl font-semibold text-white transition-colors hover:bg-white/5"
+            className="
+              group flex min-h-12 items-center justify-between
+              gap-4 border-b border-border py-3.5
+              text-base font-bold text-foreground
+              transition-colors hover:bg-secondary
+            "
           >
             <span>{item.name}</span>
-            <ChevronRight size={20} className="text-gray-400" />
+
+            <ArrowRight
+              size={20}
+              className="shrink-0 transition-transform group-hover:translate-x-1"
+            />
           </Link>
         ))}
 
         {list.length === 0 && (
-          <p className="py-10 text-center text-sm text-gray-400">
+          <p className="py-8 text-center text-sm text-muted-foreground">
             No items found.
           </p>
         )}
       </div>
-   </section>
+    </section>
   );
 }
-

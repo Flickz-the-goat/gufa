@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import List, { ListType } from "@/components/List";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -13,70 +13,69 @@ interface Page {
 }
 
 export default function BookContent() {
-  const { book_id } = useParams<{book_id: string}>();
+  const { book_id } = useParams<{ book_id: string }>();
   const searchParams = useSearchParams();
   const book_name = searchParams.get("name");
 
-  const [pages, setPages] = useState<ListType[]>()
-  const [loading, setLoading] = useState<boolean>(true)
+  const [pages, setPages] = useState<ListType[]>();
+  const [loading, setLoading] = useState<boolean>(true);
 
-   useEffect(() => {
-      const controller = new AbortController();
+  useEffect(() => {
+    const controller = new AbortController();
 
-      async function fetchPages() {
-        try {
-          const response = await fetch(
-            apiUrl(`/books/${book_id}/pages`),
-            { signal: controller.signal }
-          );
+    async function fetchPages() {
+      try {
+        const response = await fetch(apiUrl(`/books/${book_id}/pages`), {
+          signal: controller.signal,
+        });
 
-          if (!response.ok) {
-            throw new Error("Failed to fetch pages");
-          }
+        if (!response.ok) {
+          throw new Error("Failed to fetch pages");
+        }
 
-          const data = await response.json();
-          if (controller.signal.aborted) return;
+        const data = await response.json();
+        if (controller.signal.aborted) return;
 
-          const pages_list: ListType[] = []
-          data.pages.map((page: Page) => {
-            pages_list.push({
-              id: page.id, 
-              name: `Page ${page.id}`,
-              endpoint: `/puranas/${page.book_id}/${page.page_number}`,
-           })
-          })
+        const pages_list: ListType[] = [];
+        data.pages.map((page: Page) => {
+          pages_list.push({
+            id: page.id,
+            name: `Page ${page.id}`,
+            endpoint: `/puranas/${page.book_id}/${page.page_number}`,
+          });
+        });
 
-          setPages(pages_list)
-
-        } finally {
-          if (!controller.signal.aborted) {
-            setLoading(false);
-          }
+        setPages(pages_list);
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
         }
       }
+    }
 
-      fetchPages();
-    }, [book_id]);
+    fetchPages();
+  }, [book_id]);
 
-  if(!pages || loading){
-    return (
-      <div></div>
-    )
+  if (!pages || loading) {
+    return <div></div>;
   }
 
   return (
     <section>
-        <Link
-          href="/puranas"
-          className="flex w-fit items-center gap-2 my-4 text-sm font-medium text-gray-400 transition-colors hover:text-white"
-        >
-          <ArrowLeft size={14} />
-          Puranas
-        </Link>
+      <Link
+        href="/puranas"
+        className="flex w-fit items-center gap-2 my-4 text-sm font-medium text-primary transition-colors hover:text-white"
+      >
+        <ArrowLeft size={14} />
+        Puranas
+      </Link>
 
-
-    <List list={pages} list_name={`${book_name}`}   list_desc="" search={true}/>
-
+      <List
+        list={pages}
+        list_name={`${book_name?.split("/")[0]}`}
+        list_desc=""
+        search={true}
+      />
     </section>
-  )
+  );
 }

@@ -1,13 +1,167 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
+  /* Fonts */
+  --font-display: var(--font-anton), sans-serif;
+  --font-reading: "Lora", serif;
+  --font-scripture: "Noto Serif Devanagari", serif;
+
+  --font-sans: var(--font-bricolage), sans-serif;
   --font-bricolage-grotesque: var(--font-bricolage);
+  --font-display: var(--font-anton, Impact), sans-serif;
+
+  /* Semantic colors */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Gufa-specific colors */
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
+
+  --color-ivory: #f3e9d7;
+  --color-vermilion: #d52d08;
+  --color-saffron: #ef9f27;
+  --color-charcoal: #141210;
+  --color-brass: #b88635;
+
+  /* Activity heatmap */
+  --color-activity-0: var(--activity-0);
+  --color-activity-1: var(--activity-1);
+  --color-activity-2: var(--activity-2);
+  --color-activity-3: var(--activity-3);
+  --color-activity-4: var(--activity-4);
+
+  /* Radius */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
-html {
-  scrollbar-width: none;
+/* Light theme — Ivory */
+:root,
+.light {
+  --radius: 0.625rem;
+
+  --background: #f3e9d7;
+  --foreground: #141210;
+
+  --primary: #141210;
+  --primary-foreground: #f3e9d7;
+
+  --secondary: #e8dbc5;
+  --secondary-foreground: #141210;
+
+  --muted: #e8dbc5;
+  --muted-foreground: #756657;
+
+  --accent: #ecd5bd;
+  --accent-foreground: #141210;
+
+  --card: #f8efdf;
+  --card-foreground: #141210;
+
+  --popover: #f8efdf;
+  --popover-foreground: #141210;
+
+  --destructive: #b91c1c;
+  --destructive-foreground: #fffaf1;
+
+  --border: #d4c2a8;
+  --input: #d4c2a8;
+  --ring: #d52d08;
+
+  --hero: #d52d08;
+  --hero-foreground: #fffaf1;
+
+  --activity-0: #e8dbc5;
+  --activity-1: #fbdc9c;
+  --activity-2: #f5b544;
+  --activity-3: #ed740c;
+  --activity-4: #d52d08;
 }
 
-html::-webkit-scrollbar {
-  display: none;
+/* Dark theme — Vermilion */
+.dark {
+  --background: #c72b08;
+  --foreground: #fffaf1;
+
+  --primary: #f3e9d7;
+  --primary-foreground: #141210;
+
+  --secondary: #a92406;
+  --secondary-foreground: #fffaf1;
+
+  --muted: #af2607;
+  --muted-foreground: #f5ddcc;
+
+  --accent: #a92406;
+  --accent-foreground: #fffaf1;
+
+  --card: #af2607;
+  --card-foreground: #fffaf1;
+
+  --popover: #af2607;
+  --popover-foreground: #fffaf1;
+
+  --destructive: #141210;
+  --destructive-foreground: #fffaf1;
+
+  --border: #e17c60;
+  --input: #e17c60;
+  --ring: #f3e9d7;
+
+  --hero: #f3e9d7;
+  --hero-foreground: #141210;
+
+  --activity-0: #a92406;
+  --activity-1: #e17c60;
+  --activity-2: #ef9f27;
+  --activity-3: #f5c66a;
+  --activity-4: #f3e9d7;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  html {
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
+  }
 }

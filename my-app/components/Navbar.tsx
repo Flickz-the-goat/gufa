@@ -1,46 +1,67 @@
-'use client'
+"use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Menu, X, Trash2 } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Menu, X, ArrowRight, Trash2 } from "lucide-react";
+import { motion, AnimatePresence, Variants } from "framer-motion";
 import { useStatus } from "@/lib/status_context";
-import List, { ListType } from "@/components/List";
-import SectionTitle from "@/components/SectionTitle";
+import ThemeToggle from "@/components/ThemeToggle";
 
+const navigation = [
+  { name: "Sadhana", endpoint: "/sadhana" },
+  { name: "Puranas", endpoint: "/puranas" },
+  { name: "Downloads", endpoint: "/downloads" },
+];
+
+const menuVariants: Variants = {
+  hidden: {
+    x: "0%",
+    y: "-100%",
+  },
+
+  visible: {
+    y: ["-100%", "0%", "-4%", "0%"],
+
+    transition: {
+      duration: 0.5,
+      times: [0, 0.55, 0.78, 1],
+      ease: [[0.6, 0, 1, 0.5], "easeOut", "easeIn"],
+    },
+  },
+  exit: {
+    x: "0%",
+    y: "-100%",
+
+    transition: {
+      duration: 0.3,
+      ease: [0.7, 0, 0.85, 0.3],
+    },
+  },
+};
+
+const containerVariants: Variants = {
+  hidden: {},
+  visible: {},
+};
+
+const itemVariants: Variants = {
+  hidden: {},
+  visible: {},
+};
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [selectedBook, setSelectedBook] = useState<number | null>(null);
 
   const { status, deleteStatus } = useStatus();
+  const pathname = usePathname();
 
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressTriggered = useRef(false);
 
-  const list: ListType[] = [
-    {
-      id: "sadhana",
-      name: "Sadhana",
-      endpoint: "/sadhana",
-    },
-    {
-      id: "puranas",
-      name: "Puranas",
-      endpoint: "/puranas",
-    },
-    {
-      id: "downloads",
-      name: "Downloads",
-      endpoint: "/downloads"
-    }
-  ];
-
-  const startPress = (bookId: number) => {
-    longPressTriggered.current = false;
-
-    pressTimer.current = setTimeout(() => {
-      longPressTriggered.current = true;
-      setSelectedBook(bookId);
-    }, 500);
+  const closeMenu = () => {
+    setOpen(false);
+    setSelectedBook(null);
   };
 
   const cancelPress = () => {
@@ -50,114 +71,226 @@ export default function Navbar() {
     }
   };
 
+  const startPress = (bookId: number) => {
+    cancelPress();
+    longPressTriggered.current = false;
+
+    pressTimer.current = setTimeout(() => {
+      longPressTriggered.current = true;
+      setSelectedBook(bookId);
+    }, 500);
+  };
+
   const handleDelete = (bookId: number) => {
     deleteStatus(bookId);
     setSelectedBook(null);
   };
 
+  useEffect(() => {
+    setOpen(false);
+    setSelectedBook(null);
+  }, [pathname]);
+
   return (
     <>
-      <nav className="sticky top-0 min-w-full z-50 py-4 px-4 border-gray-200/50 border-b bg-[#151e2c]">
-        <div className="flex gap-4 items-center justify-between">
-          <Link href="/" className="text-xl font-bold">
-            Gufa
-          </Link>
+      {/* Header */}
+      <nav className="border-b border-border sticky top-0 z-50 flex items-center justify-between bg-background px-5 py-4 text-foreground">
+        <Link
+          href="/"
+          onClick={closeMenu}
+          className="text-2xl font-extrabold uppercase tracking-tight"
+        >
+          Gufa
+        </Link>
 
-          <button
+        <div className="flex gap-2">
+          <ThemeToggle />
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.12, rotate: -8 }}
+            whileTap={{ scale: 0.85 }}
             onClick={() => {
               setOpen(!open);
               setSelectedBook(null);
             }}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
+            className="grid size-9 place-items-center"
           >
-            {open ? <X /> : <Menu />}
-          </button>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={open ? "close" : "menu"}
+                initial={{ opacity: 0, rotate: -90, scale: 0.7 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, rotate: 90, scale: 0.7 }}
+                transition={{ duration: 0.18 }}
+              >
+                {open ? <X size={26} /> : <Menu size={26} />}
+              </motion.span>
+            </AnimatePresence>
+          </motion.button>
         </div>
       </nav>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-40 bg-[#151e2c] overflow-y-auto"
-          onClick={() => setSelectedBook(null)}
-        >
-          <div className="px-5 pt-24 pb-10 space-y-10">
-
-            {/* Navigation */}
-            <List
-              list={list}
-              list_desc=""
-              list_name="Main"
-            />
-
-            {/* Quick Jump */}
-            <section className="space-y-2">
-              <SectionTitle text="Quick Jump" />
-
-              <div className="flex flex-wrap gap-3 mx-2">
-                {Object.values(status).map((item) => (
-                  <div key={item.book_id} className="relative">
-
+      {/* Animated Menu */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            variants={menuVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="
+              dark fixed inset-y-0 left-1/2 z-40
+              w-full max-w-lg -translate-x-1/2
+              overflow-y-auto bg-background text-foreground
+              px-5 pt-24 pb-28
+            "
+            onClick={() => setSelectedBook(null)}
+          >
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
+              className="flex flex-col gap-10"
+            >
+              {/* Main links */}
+              <section>
+                {navigation.map((item) => (
+                  <motion.div
+                    key={item.name}
+                    variants={itemVariants}
+                    className="border-b border-border"
+                  >
                     <Link
                       href={item.endpoint}
-                      onClick={(e) => {
-                        if (longPressTriggered.current) {
-                          e.preventDefault();
-                          longPressTriggered.current = false;
-                          return;
-                        }
-
-                        setOpen(false);
-                      }}
-                      onTouchStart={() => startPress(item.book_id)}
-                      onTouchEnd={cancelPress}
-                      onTouchMove={cancelPress}
-                      onContextMenu={(e) => {
-                        e.preventDefault();
-                        setSelectedBook(item.book_id);
-                      }}
-                      onMouseDown={() => startPress(item.book_id)}
-                      onMouseUp={cancelPress}
-                      onMouseLeave={cancelPress}
-                      className="flex items-center justify-center size-11 rounded-lg bg-amber-500 text-black font-semibold text-sm select-none"
+                      onClick={closeMenu}
+                      className="group flex items-center justify-between gap-3 py-5"
                     >
-                      {item.page_num}
-                    </Link>
-
-                    {/* Long Press Menu */}
-                    {selectedBook === item.book_id && (
-                      <div
-                        className="px-2 flex items-center absolute top-13 left-0 z-50 w-32 rounded-lg border border-white/10 bg-[#252936] shadow-xl"
-                        onClick={(e) => e.stopPropagation()}
+                      <motion.span
+                        whileHover={{ x: 8 }}
+                        whileTap={{ scale: 0.96 }}
+                        className="
+                          font-display uppercase
+                          text-[clamp(2.5rem,12vw,4.5rem)]
+                          leading-none tracking-tight
+                        "
                       >
-                        <p className="text-sm text-gray-400 px-2 py-1">
-                          Page {item.page_num}
-                        </p>
+                        {item.name}
+                      </motion.span>
 
-                        <button
-                          onClick={() => handleDelete(item.book_id)}
-                          className="flex-1 flex justify-end items-center gap-2 w-full rounded-md py-2 text-sm text-red-400 hover:bg-white/5"
+                      <ArrowRight
+                        size={28}
+                        strokeWidth={1.5}
+                        className="
+                          shrink-0 transition-transform duration-300
+                          group-hover:-rotate-45
+                          group-hover:translate-x-1
+                        "
+                      />
+                    </Link>
+                  </motion.div>
+                ))}
+              </section>
+
+              {/* Quick Jump */}
+              <motion.section
+                variants={itemVariants}
+                className="flex flex-col gap-4"
+              >
+                <div className="flex items-center gap-4">
+                  <span className="text-xs font-bold uppercase tracking-[0.2em]">
+                    Quick Jump
+                  </span>
+
+                  <div className="h-px flex-1 bg-border" />
+                </div>
+
+                {Object.values(status).map((item) => (
+                  <div key={item.book_id}>
+                    <motion.div
+                      whileHover={{ x: 5 }}
+                      whileTap={{ scale: 0.97 }}
+                    >
+                      <Link
+                        href={item.endpoint}
+                        onClick={(e) => {
+                          if (longPressTriggered.current) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            longPressTriggered.current = false;
+                            return;
+                          }
+
+                          closeMenu();
+                        }}
+                        onPointerDown={(e) => {
+                          if (e.button === 0) startPress(item.book_id);
+                        }}
+                        onPointerUp={cancelPress}
+                        onPointerCancel={cancelPress}
+                        onPointerLeave={cancelPress}
+                        onContextMenu={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          cancelPress();
+                          longPressTriggered.current = true;
+                          setSelectedBook(item.book_id);
+                        }}
+                        className="flex items-center justify-between gap-4 select-none"
+                      >
+                        <span className="font-display text-8xl leading-none">
+                          {item.page_num}
+                        </span>
+
+                        <div className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground">
+                          <ArrowRight size={22} />
+                        </div>
+                      </Link>
+                    </motion.div>
+
+                    {/* Long press actions */}
+                    <AnimatePresence>
+                      {selectedBook === item.book_id && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -8 }}
+                          className="
+                            mt-3 flex items-center justify-between
+                            rounded-lg border border-border bg-card
+                            p-3 text-card-foreground
+                          "
+                          onClick={(e) => e.stopPropagation()}
                         >
-                          <Trash2 size={18} />
-                        </button>
-                      </div>
-                    )}
+                          <span className="text-sm font-medium">
+                            Page {item.page_num}
+                          </span>
 
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(item.book_id)}
+                            aria-label="Remove reading history"
+                            className="rounded-full p-2 transition hover:bg-secondary"
+                          >
+                            <Trash2 size={18} />
+                          </button>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 ))}
-              </div>
 
-              {Object.keys(status).length === 0 && (
-                <p className="text-sm text-gray-500 mx-2">
-                  No reading history yet.
-                </p>
-              )}
-            </section>
-
-          </div>
-        </div>
-      )}
+                {Object.keys(status).length === 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    No reading history yet.
+                  </p>
+                )}
+              </motion.section>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
-

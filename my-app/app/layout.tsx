@@ -1,20 +1,32 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque } from "next/font/google";
+import { Suspense } from "react";
+import { ThemeProvider } from "next-themes";
+
+import { Bricolage_Grotesque, Anton } from "next/font/google";
+
 import "./globals.css";
+
 import Navbar from "@/components/Navbar";
+import BottomNav from "@/components/BottomNav";
+
 import { PrakritiProvider } from "@/lib/prakriti_context";
 import { LogsProvider } from "@/lib/log_context";
 import { StatusProvider } from "@/lib/status_context";
 
 import "@fontsource/lora/400.css";
 import "@fontsource/lora/600.css";
-
 import "@fontsource/noto-serif-devanagari/400.css";
 import "@fontsource/noto-serif-devanagari/600.css";
 
-const bricloage = Bricolage_Grotesque({
+const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
   subsets: ["latin"],
+});
+
+const anton = Anton({
+  variable: "--font-anton",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -22,28 +34,43 @@ export const metadata: Metadata = {
   description: "My gufa",
   icons: {
     icon: "/icon.png",
-    apple: "/apple-icon.png"
-  }
+    apple: "/apple-icon.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${bricloage.variable} h-full antialiased`}
+      suppressHydrationWarning
+      className={`${bricolage.variable} ${anton.variable} antialiased`}
     >
-      <body className="relative max-h-screen max-w-screen flex flex-col overflow-auto text-white bg-gray-900 gap-2 font-bricolage-grotesque">
+      <body className="min-h-dvh bg-background text-foreground font-sans">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem={false}
+          disableTransitionOnChange
+        >
+          <StatusProvider>
+            <PrakritiProvider>
+              <LogsProvider>
+                <div className="relative mx-auto flex min-h-dvh w-full max-w-lg flex-col">
+                  <Suspense fallback={<div className="h-[68px]" />}>
+                    <Navbar />
+                  </Suspense>
+                  <main className="flex-1 px-5 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))]">
+                    {children}
+                  </main>
 
-      <StatusProvider>
-        <Navbar />
-        <div className="flex-1 px-2">
-        <PrakritiProvider>
-          <LogsProvider>
-              {children}
-          </LogsProvider>
-        </PrakritiProvider>
-        </div>
-      </StatusProvider>
+                  <Suspense fallback={null}>
+                    <BottomNav />
+                  </Suspense>
+                </div>
+              </LogsProvider>
+            </PrakritiProvider>
+          </StatusProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

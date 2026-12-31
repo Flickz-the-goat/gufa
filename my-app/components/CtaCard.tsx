@@ -1,48 +1,46 @@
-"use client"
-import { ArrowUpLeft } from "lucide-react";
-import LogModal from "./LogModal";
-import { todo_list } from "@/lists/todo_list";
-import { useState } from "react";
+"use client";
 
-export function CtaCard({ score }: { score: number }) {
-  const [showLog, setShowLog] = useState(false)
-  const [disable, setDisabled] = useState(false)
+import { ArrowRight } from "lucide-react";
+import { motion } from "framer-motion";
 
-  const colors = [
-    "#E7B82D", // 0 - Yellow
-    "#C78E2B", // 0.4 - Gold
-    "#D96B25", // 0.7 - Orange
-    "#D94D70", // 0.85 - Pink
-    "#477FC9", // 1 - Blue
-  ];
+interface CtaCardProps {
+  layoutId?: string;
+  onClick: () => void;
+  disabled?: boolean;
+  open?: boolean;
+}
 
-  const colorIndex =
-    score >= 100 ? 4 :
-    score >= 85 ? 3 :
-    score >= 70 ? 2 :
-    score >= 40 ? 1 : 0;
-
+export function CtaCard({ layoutId, onClick, disabled, open }: CtaCardProps) {
   return (
-    <>
-    <button
-      style={{ backgroundColor: colors[colorIndex] }}
-      className="w-full rounded-full px-5 py-3 text-left text-lg 
-      font-semibold text-black active:scale-[0.90] transition-all duration-500 flex justify-between items-center"
-      onClick={() => setShowLog(true)}
-      disabled={disable}
+    <motion.button
+      type="button"
+      layoutId={layoutId}
+      onClick={onClick}
+      disabled={disabled}
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      whileHover={disabled ? undefined : { scale: 1.04 }}
+      whileTap={disabled ? undefined : { scale: 0.94 }}
+      transition={{
+        layout: {
+          type: "spring",
+          stiffness: 140,
+          damping: 22,
+        },
+        type: "spring",
+        stiffness: 350,
+        damping: 22,
+      }}
+      className="
+        flex w-full items-center justify-between gap-2
+        rounded-full bg-primary px-4 py-3
+        text-sm font-bold whitespace-nowrap
+        text-primary-foreground
+        disabled:cursor-not-allowed disabled:opacity-50
+      "
     >
       <span>Feed the fire</span>
-      <ArrowUpLeft />
-    </button>
-    {
-      showLog && (
-        <LogModal 
-        todoList={todo_list}
-        onClose={() => setShowLog(false)}
-        onDone={() => setDisabled(true)}
-        />
-      )
-    }
-    </>
+      <ArrowRight size={20} className="shrink-0" />
+    </motion.button>
   );
 }

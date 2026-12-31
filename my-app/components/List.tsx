@@ -2,12 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  ChevronRight,
-  ChevronLeft,
-  Search,
-} from "lucide-react";
-import SectionTitle from "./SectionTitle";
+import Image from "next/image";
+import { ChevronRight, ChevronLeft, Search } from "lucide-react";
 
 export interface ListType {
   id: string | number;
@@ -20,6 +16,7 @@ interface ListProps {
   list_name: string;
   list_desc: string;
   search?: boolean;
+  heroImage?: string;
 }
 
 const PAGE_SIZE = 10;
@@ -29,6 +26,7 @@ export default function List({
   list_name,
   list_desc,
   search,
+  heroImage,
 }: ListProps) {
   const [query, setQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -37,36 +35,64 @@ export default function List({
     const normalizedQuery = query.trim().toLowerCase();
 
     return list.filter((item) =>
-      item.name.toLowerCase().includes(normalizedQuery)
+      item.name.toLowerCase().includes(normalizedQuery),
     );
   }, [list, query]);
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredList.length / PAGE_SIZE)
-  );
+  const totalPages = Math.max(1, Math.ceil(filteredList.length / PAGE_SIZE));
 
   const activePage = Math.min(currentPage, totalPages);
 
   const visibleItems = filteredList.slice(
     (activePage - 1) * PAGE_SIZE,
-    activePage * PAGE_SIZE
+    activePage * PAGE_SIZE,
   );
 
   return (
-    <section className="w-full space-y-2">
-     <SectionTitle text={list_name} />
-      <p className="px-2 text-sm text-gray-400">{list_desc}</p>
+    <section className="@container flex w-full flex-col gap-4">
+      {/* Hero */}
+      <div
+        className={`relative isolate overflow-hidden ${
+          heroImage ? "pb-[20cqw]" : ""
+        }`}
+      >
+        <h1
+          className="
+            font-display text-hero uppercase
+            text-[clamp(3rem,20cqw,8rem)]
+            leading-none tracking-tight
+          "
+        >
+          {list_name}
+        </h1>
 
+        {heroImage && (
+          <div className="pointer-events-none absolute bottom-0 right-0 z-10 h-[85%] w-[90%]">
+            <Image
+              src={heroImage}
+              alt=""
+              fill
+              sizes="(max-width: 512px) 90vw, 460px"
+              className="object-contain object-right-bottom"
+            />
+          </div>
+        )}
+      </div>
+
+      {list_desc && (
+        <p className="text-sm font-medium text-muted-foreground">{list_desc}</p>
+      )}
+
+      {/* Search */}
       {search && (
-        <div className="relative my-4">
+        <div className="relative">
           <Search
-            size={18}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-amber-500"
+            size={20}
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-foreground"
           />
 
           <input
-            type="text"
+            type="search"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -74,46 +100,64 @@ export default function List({
             }}
             placeholder="Search"
             aria-label="Search list items"
-            className="w-full rounded-md border border-amber-500 bg-transparent py-3 pl-10 pr-4 text-white outline-none placeholder:text-amber-500 focus:ring-1 focus:ring-amber-500"
+            className="
+              w-full rounded-full border border-foreground
+              bg-transparent py-3 pl-11 pr-4
+              text-sm font-semibold text-foreground
+              outline-none placeholder:text-muted-foreground
+              focus-visible:ring-2 focus-visible:ring-ring
+            "
           />
         </div>
       )}
 
- 
-      <div className="mt-2 flex flex-col">
+      {/* List */}
+      <div className="flex flex-col border-t border-border">
         {visibleItems.map((item) => (
           <Link
             href={item.endpoint}
             key={item.id}
-            className="flex items-center justify-between border-b border-gray-200/15 px-2 py-4 text-2xl font-semibold text-white transition-colors hover:bg-white/5"
+            className="
+              group flex min-h-12 items-center justify-between
+              gap-4 border-b border-border py-3.5
+              text-xl font-bold text-foreground
+              transition-colors hover:bg-secondary
+            "
           >
             <span>{item.name}</span>
-            <ChevronRight size={20} className="text-gray-400" />
+
+            <ChevronRight
+              size={20}
+              className="shrink-0 transition-transform group-hover:translate-x-1"
+            />
           </Link>
         ))}
 
         {visibleItems.length === 0 && (
-          <p className="py-10 text-center text-sm text-gray-400">
+          <p className="py-10 text-center text-sm text-muted-foreground">
             No items found.
           </p>
         )}
       </div>
 
+      {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-gray-200/15 py-4 mb-4">
-          <span className="text-sm text-gray-400">
+        <div className="flex items-center justify-between pb-4">
+          <span className="text-sm font-medium text-muted-foreground">
             Page {activePage} of {totalPages}
           </span>
 
           <div className="flex gap-2">
             <button
               type="button"
-              onClick={() =>
-                setCurrentPage((page) => Math.max(1, page - 1))
-              }
+              onClick={() => setCurrentPage(Math.max(1, activePage - 1))}
               disabled={activePage === 1}
               aria-label="Previous page"
-              className="flex size-10 items-center justify-center rounded-md border border-gray-200/15 text-white transition-colors hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"
+              className="
+                grid size-10 place-items-center rounded-full
+                border border-border transition-transform active:scale-90
+                disabled:cursor-not-allowed disabled:opacity-30
+              "
             >
               <ChevronLeft size={20} />
             </button>
@@ -121,14 +165,16 @@ export default function List({
             <button
               type="button"
               onClick={() =>
-                setCurrentPage((page) =>
-                  Math.min(totalPages, page + 1)
-                )
+                setCurrentPage(Math.min(totalPages, activePage + 1))
               }
               disabled={activePage === totalPages}
               aria-label="Next page"
-              className="flex size-10 items-center justify-center rounded-md border 
-              text-black bg-amber-500 transition-colors disabled:cursor-not-allowed disabled:opacity-30"
+              className="
+                grid size-10 place-items-center rounded-full
+                bg-primary text-primary-foreground
+                transition-transform active:scale-90
+                disabled:cursor-not-allowed disabled:opacity-30
+              "
             >
               <ChevronRight size={20} />
             </button>
@@ -138,4 +184,3 @@ export default function List({
     </section>
   );
 }
-

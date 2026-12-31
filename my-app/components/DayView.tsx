@@ -1,46 +1,52 @@
 "use client";
-
 import { usePrakriti } from "@/lib/prakriti_context";
-import SectionTitle from "./SectionTitle";
+import { Wind, Flame, Droplets, ArrowRight } from "lucide-react";
 
 export default function DayView() {
   const { timePrakriti, prakritiDetails } = usePrakriti();
 
+  const prakriti = timePrakriti.toLowerCase();
+
+  const Icon = prakriti.startsWith("vata")
+    ? Wind
+    : prakriti.startsWith("pitta")
+      ? Flame
+      : Droplets;
+
   return (
-    <section className="flex flex-col gap-5">
+    <details className="group border-y border-border">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 [&::-webkit-details-marker]:hidden">
+        <div className="flex flex-col gap-1">
+          <span className="text-md font-semibold uppercase tracking-widest">
+            Daily Rhythm
+          </span>
 
-      {/* Section heading */}
-      <div className="flex items-center justify-between border-b border-white/10 pb-3">
-        <p className="text-xs font-semibold tracking-[0.15em] text-gray-400">
-          DAILY RHYTHM
-        </p>
+          <h2 className="text-2xl font-extrabold tracking-tight">
+            {prakritiDetails.title}
+          </h2>
+        </div>
 
-       <SectionTitle text={timePrakriti.toUpperCase()}/>
-      </div>
+        <div className="flex shrink-0 items-center gap-3 border-l border-border pl-4">
+          <Icon size={32} strokeWidth={1.5} />
 
-      {/* Main information */}
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">
-          {prakritiDetails.title}
-        </h1>
+          <span className="text-xl font-extrabold uppercase">
+            {timePrakriti}
+          </span>
 
-        <p className="text-base leading-relaxed text-gray-400 max-w-sm">
+          <ArrowRight
+            size={24}
+            className="transition-transform group-open:rotate-90"
+          />
+        </div>
+      </summary>
+
+      <div className="space-y-3 border-t border-border py-4">
+        <p className="text-md text-muted-foreground">
           {prakritiDetails.description}
         </p>
+
+        <p className="text-sm font-semibold">{prakritiDetails.to_do}</p>
       </div>
-
-      {/* Today's focus */}
-      <div className="border-l-2 border-amber-600 pl-4 py-1 flex flex-col gap-2">
-        <p className="text-xs font-semibold tracking-widest text-gray-400">
-          FOCUS
-        </p>
-
-        <p className="text-lg font-semibold">
-          {prakritiDetails.to_do}
-        </p>
-      </div>
-
-    </section>
+    </details>
   );
 }
-

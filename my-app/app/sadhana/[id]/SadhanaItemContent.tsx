@@ -1,203 +1,318 @@
 "use client";
-import { useState } from "react";
+
+import { useId, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 import Timer from "@/components/Timer";
-import { sadhana_details } from "@/lists/sadhana_list";
-import  {CompassWidget}  from "@/components/CompassWidget";
-import { mini_sadhana_details } from "@/lists/mini_sadhana_list";
+import { CompassWidget } from "@/components/CompassWidget";
 import YtPlayer from "@/components/YtPlayer";
 
-export default function SadhanaItemPage() {
+import { sadhana_details } from "@/lists/sadhana_list";
+import { mini_sadhana_details } from "@/lists/mini_sadhana_list";
+
+function getTitleLines(name: string, video: boolean) {
+  const words = name.trim().split(/\s+/);
+
+  if (video && words.length === 2) return words;
+
+  const lines: string[] = [];
+  for (const word of words) {
+    const last = lines[lines.length - 1];
+
+    if (last && (last + " " + word).length <= 16) {
+      lines[lines.length - 1] = last + " " + word;
+    } else {
+      lines.push(word);
+    }
+  }
+
+  return lines;
+}
+
+export default function SadhanaContent() {
   const { id } = useParams<{ id: string }>();
   const [currentStep, setCurrentStep] = useState(0);
-  const [bg, setBg] = useState<boolean>(false);
+  const [bg, setBg] = useState(false);
+  const [descriptionOpen, setDescriptionOpen] = useState(false);
+  const descriptionId = useId();
+  const reduceMotion = useReducedMotion();
 
-  let sadhana = sadhana_details[id];
-
-  if(!sadhana){
-    sadhana = mini_sadhana_details[id]
-  }
+  const sadhana = sadhana_details[id] ?? mini_sadhana_details[id];
 
   if (!sadhana) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center text-gray-400">
+      <div className="grid min-h-[60vh] place-items-center text-muted-foreground">
         Sadhana not found.
       </div>
     );
   }
 
   const totalSteps = sadhana.steps.length;
-  const completed = currentStep >= totalSteps;
   const step = sadhana.steps[currentStep];
+  const progress = totalSteps ? (currentStep / totalSteps) * 100 : 100;
 
-  const progress = totalSteps > 0
-    ? (currentStep / totalSteps) * 100
-    : 100;
+  const changeStep = (direction: number) => {
+    setBg(false);
+    setDescriptionOpen(false);
+    setCurrentStep((prev) =>
+      Math.min(totalSteps, Math.max(0, prev + direction)),
+    );
+  };
+
+  const titleLines = step
+    ? getTitleLines(step.name, Boolean(step.yt_link))
+    : [];
+
+  const longestLine = Math.max(1, ...titleLines.map((line) => line.length));
+  const titleSize = Math.min(29, 185 / longestLine);
+
+  const hasText = Boolean(step?.mantra);
+  const hasAccessory = Boolean(step?.compass || step?.count != null);
+  const splitLayout = hasText && hasAccessory;
+
+  const stepHeading = (
+    <>
+      <span className="mb-2 flex w-full items-center justify-between gap-3 text-xs font-extrabold uppercase tracking-[0.18em]">
+        Step {currentStep + 1} of {totalSteps}
+        {step?.action && (
+          <ChevronDown
+            aria-hidden="true"
+            size={22}
+            className={
+              "shrink-0 transition-transform duration-200 motion-reduce:transition-none " +
+              (descriptionOpen ? "rotate-180" : "rotate-0")
+            }
+          />
+        )}
+      </span>
+
+      <span
+        className="block font-display uppercase leading-[0.9] tracking-tight text-hero"
+        style={{
+          fontSize: "clamp(1.25rem, " + titleSize + "cqw, 10rem)",
+          paddingBottom: titleLines.length * 0.27 + "em",
+        }}
+      >
+        <span className="block origin-top scale-y-[1.3] whitespace-pre-line [overflow-wrap:anywhere]">
+          {titleLines.join("\n")}
+        </span>
+      </span>
+    </>
+  );
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-8 px-4 py-6 max-h-full overflow-scroll">
-
+    <div className="@container mx-auto flex w-full max-w-xl flex-col gap-5 py-4">
       {/* Header */}
-      <section className="space-y-3">
-        <Link
-          href="/sadhana"
-          className="flex w-fit items-center gap-2 text-sm font-medium text-gray-400 transition-colors hover:text-white"
-        >
-          <ArrowLeft size={18} />
-          Sadhana
-        </Link>
-
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight text-white">
-            {sadhana.name}
-          </h1>
-
-          <p className="text-sm leading-relaxed text-gray-400">
-            {sadhana.desc}
-          </p>
-        </div>
-      </section>
-
-      {/* Progress */}
       <section className="space-y-2">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-semibold text-white">
-            Progress
-          </p>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/sadhana"
+            className="flex shrink-0 items-center gap-2 text-sm font-bold"
+          >
+            <ArrowLeft size={18} />
+            Sadhana
+          </Link>
 
-          <p className="text-sm tabular-nums text-gray-400">
-            {currentStep} / {totalSteps}
-          </p>
+          <span className="h-px flex-1 bg-foreground/40" />
         </div>
 
-        <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
-          <div
-            className="h-full rounded-full bg-amber-500 transition-all duration-500"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
+        <h1 className="text-4xl font-extrabold leading-none tracking-tight">
+          {sadhana.name}
+        </h1>
+
+        {sadhana.desc && (
+          <p className="text-sm font-semibold leading-snug">{sadhana.desc}</p>
+        )}
       </section>
 
-      {/* Completed */}
-      {completed ? (
-        <section className="flex flex-col items-center gap-5 rounded-3xl border border-white/10 bg-gray-800 px-6 py-12 text-center">
+      {/* Segmented progress */}
+      <div
+        role="progressbar"
+        aria-label="Sadhana progress"
+        aria-valuenow={progress}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuetext={currentStep + " of " + totalSteps + " steps completed"}
+        className="flex items-center gap-4"
+      >
+        <span className="shrink-0 text-lg font-extrabold tabular-nums">
+          {currentStep}/{totalSteps}
+        </span>
 
-          <div className="flex size-16 items-center justify-center rounded-full bg-amber-500/15">
-            <CheckCircle2 size={34} className="text-amber-500" />
-          </div>
+        <div aria-hidden="true" className="flex flex-1 items-center gap-1.5">
+          {Array.from({ length: Math.max(1, totalSteps) }, (_, index) => (
+            <span
+              key={index}
+              className={
+                "h-2 flex-1 rounded-full transition-colors duration-300 " +
+                (progress === 100 || index < currentStep
+                  ? "bg-hero"
+                  : "bg-secondary")
+              }
+            />
+          ))}
+        </div>
+      </div>
 
-          <div className="space-y-2">
-            <h2 className="text-2xl font-bold text-white">
-              Sadhana Complete
-            </h2>
+      {!step ? (
+        /* Completion */
+        <section className="flex flex-col items-center gap-5 py-10 text-center">
+          <CheckCircle2 size={60} strokeWidth={1.5} className="text-hero" />
 
-            <p className="text-sm text-gray-400">
-              You have completed all {totalSteps} steps.
-            </p>
-          </div>
+          <h2 className="font-display text-hero text-[clamp(3rem,16cqw,6rem)] uppercase leading-[0.95]">
+            Sadhana Complete
+          </h2>
+
+          <p className="text-sm text-muted-foreground">
+            You have completed all {totalSteps} steps.
+          </p>
 
           <Link
             href="/sadhana"
-            className="rounded-full bg-amber-500 px-6 py-3 font-semibold text-black transition-colors hover:bg-amber-400"
+            className="flex items-center justify-center gap-3 rounded-full bg-primary px-6 py-3 font-bold text-primary-foreground transition-transform active:scale-95"
           >
+            <ArrowLeft size={18} />
             Return to Sadhana
           </Link>
         </section>
       ) : (
-
-        /* Current step */
-        <section
-          key={currentStep}
-          className={`overflow-hidden rounded-3xl border border-white/10 ${bg ? "bg-green-500/10" : "bg-gray-100/5"} transition-colors duration-200`}
-        >
-          {/* Step heading */}
-          <div className="space-y-4 px-6 pt-4">
-            <p className="w-fit rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-gray-300">
-              STEP {currentStep + 1} OF {totalSteps}
-            </p>
-
-            <h2 className="text-2xl font-bold text-white">
-              {step.name}
+        <section key={currentStep} className="flex min-w-0 flex-col gap-5">
+          {/* Oversized, expandable editorial step heading */}
+          <header>
+            <h2>
+              {step.action ? (
+                <button
+                  type="button"
+                  aria-expanded={descriptionOpen}
+                  aria-controls={descriptionId}
+                  onClick={() => setDescriptionOpen((previous) => !previous)}
+                  className="block w-full rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {stepHeading}
+                </button>
+              ) : (
+                stepHeading
+              )}
             </h2>
-          </div>
 
-          {/* Step content */}
-          <div className="space-y-6 px-6 py-2">
+            <div id={descriptionId}>
+              <AnimatePresence initial={false}>
+                {descriptionOpen && step.action && (
+                  <motion.div
+                    initial={{ height: 0 }}
+                    animate={{ height: "auto" }}
+                    exit={{ height: 0 }}
+                    transition={{
+                      duration: reduceMotion ? 0 : 0.28,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="overflow-hidden"
+                  >
+                    <p className="border-l-2 border-hero pl-4 py-2 whitespace-pre-line text-[clamp(1.125rem,5.6cqw,1.75rem)] font-bold leading-snug tracking-tight [overflow-wrap:anywhere]">
+                      {step.action}
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </header>
 
-            <p className="whitespace-pre-line text-[15px] leading-7 text-gray-300">
-              {step.action}
-            </p>
-
-            {step.timers != null && (
-              <Timer minutes={step.timers} />
-            )}
-
-            {
-              step.yt_link && (
-                <YtPlayer yt_link={step.yt_link}/>
-              )
-            }
-
-            {
-              step.mantra && (
-                <div className="whitespace-pre-line p-2 text-xl font-bold text-white bg-gray-900/40
-                max-h-48 overflow-scroll
-                ">
-                  {step.mantra}
+          {/* Mantra + compass or repetitions */}
+          {(hasText || hasAccessory) && (
+            <div
+              className={
+                splitLayout
+                  ? "grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-3"
+                  : "flex flex-col gap-5"
+              }
+            >
+              {hasText && (
+                <div className="min-w-0 space-y-3">
+                  {step.mantra && (
+                    <p className="whitespace-pre-line text-[clamp(1.125rem,5.6cqw,1.75rem)] font-bold leading-[1.25] tracking-tight [overflow-wrap:anywhere]">
+                      {step.mantra}
+                    </p>
+                  )}
                 </div>
-              )
-            }
+              )}
 
-            {step.count != null && (
-              <div className="flex flex-col items-center gap-2 rounded-2xl bg-gray-900/40 px-6 py-7">
-                <p className="text-5xl font-bold tabular-nums text-white">
-                  {step.count}
-                </p>
+              {hasAccessory && (
+                <div className="flex min-w-0 flex-col items-center gap-4">
+                  {step.count != null && (
+                    <div className="flex flex-col items-center gap-2">
+                      <p
+                        className="font-display text-hero leading-[0.85] tabular-nums"
+                        style={{
+                          fontSize:
+                            "clamp(2rem, " +
+                            Math.min(25, 72 / String(step.count).length) +
+                            "cqw, 9rem)",
+                        }}
+                      >
+                        {step.count}
+                      </p>
 
-                <p className="text-xs font-semibold tracking-wide text-gray-400 uppercase">
-                  Repetitions
-                </p>
-              </div>
-            )}
+                      <p className="text-[10px] font-extrabold uppercase tracking-[0.14em]">
+                        Repetitions
+                      </p>
+                    </div>
+                  )}
 
-            {step.compass && <CompassWidget target="W" setBg={setBg}/>}
+                  {step.compass && (
+                    <div
+                      className={
+                        "w-full rounded-2xl transition-colors duration-300 " +
+                        (bg ? "bg-hero/5" : "bg-transparent")
+                      }
+                    >
+                      <CompassWidget
+                        target="W"
+                        setBg={setBg}
+                        className="!p-0"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
-          </div>
+          {step.timers != null && <Timer minutes={step.timers} />}
 
-          {/* Navigation */}
-          <div className="flex items-center justify-between border-t border-white/10 px-6 py-4">
+          {step.yt_link && (
+            <div className="overflow-hidden rounded-2xl">
+              <YtPlayer yt_link={step.yt_link} />
+            </div>
+          )}
 
+          {/* Step controls */}
+          <div className="flex justify-between items-center gap-3 border-t border-border pt-4">
             <button
               type="button"
               disabled={currentStep === 0}
-              onClick={() => setCurrentStep(prev => prev - 1)}
-              className="flex size-12 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-25"
+              onClick={() => changeStep(-1)}
               aria-label="Previous step"
+              className="p-4 rounded-full border border-border text-sm font-bold transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-35"
             >
-              <ChevronLeft size={24} />
+              <ArrowLeft size={20} />
             </button>
 
             <button
               type="button"
-              onClick={() => setCurrentStep(prev => prev + 1)}
-              className="flex size-12 items-center justify-center rounded-full bg-amber-500 text-black transition-colors hover:bg-amber-400 active:scale-95"
-              aria-label="Next step"
+              onClick={() => changeStep(1)}
+              aria-label={
+                currentStep === totalSteps - 1 ? "Finish sadhana" : "Next step"
+              }
+              className="rounded-full bg-primary p-4 text-sm font-bold text-primary-foreground transition-transform active:scale-95"
             >
-              <ChevronRight size={24} />
+              <ArrowRight size={20} />
             </button>
-
           </div>
         </section>
       )}
-
     </div>
   );
 }

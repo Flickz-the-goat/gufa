@@ -1,17 +1,65 @@
 "use client";
 
-import { apiUrl } from "@/lib/api-url";
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import {
+  motion,
+  AnimatePresence,
+  LayoutGroup,
+  useReducedMotion,
+  Variants,
+} from "framer-motion";
+
 import { Logs, useLogs } from "@/lib/log_context";
 
-interface Day
- {
+interface Day {
   date: string;
   log?: Logs;
 }
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+const gridVariants: Variants = {
+  hidden: {},
+  visible: {},
+};
+
+const keyVariants: Variants = {
+  hidden: {
+    scale: 0,
+  },
+
+  visible: ({ date, isFuture }: { date: string; isFuture: boolean }) => {
+    const seed = Number(date.replaceAll("-", ""));
+    const value = Math.sin(seed * 12.9898) * 43758.5453;
+    const random = value - Math.floor(value);
+
+    return {
+      scale: 1,
+      opacity: isFuture ? 0.3 : 1,
+
+      transition: {
+        scale: {
+          type: "spring",
+          bounce: 0.25,
+          delay: random * 0.25,
+          duration: 0.5 + random * 0.15,
+        },
+
+        opacity: {
+          duration: 0,
+        },
+      },
+    };
+  },
+};
+
+const layoutTransition = {
+  type: "spring" as const,
+  stiffness: 140,
+  damping: 22,
+  mass: 1,
+};
 
 const getDateKey = (date: Date) => {
   const year = date.getFullYear();
@@ -22,12 +70,10 @@ const getDateKey = (date: Date) => {
 };
 
 export const normalizeDate = (date: string) => {
-  // Support YYYY-MM-DD and ISO datetime strings
   if (/^\d{4}-\d{2}-\d{2}/.test(date)) {
     return date.slice(0, 10);
   }
 
-  // Support MM-DD-YYYY
   const match = date.match(/^(\d{2})-(\d{2})-(\d{4})$/);
 
   if (match) {
@@ -37,15 +83,16 @@ export const normalizeDate = (date: string) => {
   return date;
 };
 
-const getIntensity = (day_score?: number) => {
-  if (day_score === undefined) return "bg-[#252936]";
-  if (day_score === 0) return "bg-[#626A79]";
+const getIntensity = (score?: number) => {
+  if (score === undefined || score === 0) {
+    return "bg-activity-0 text-muted-foreground";
+  }
 
-  if (day_score <= 25) return "bg-green-950";
-  if (day_score <= 50) return "bg-green-800";
-  if (day_score <= 75) return "bg-green-600";
+  if (score <= 50) return "bg-activity-1 text-charcoal";
+  if (score <= 75) return "bg-activity-2 text-charcoal";
+  if (score < 100) return "bg-activity-3 text-charcoal";
 
-  return "bg-green-400";
+  return "bg-activity-4 text-white dark:text-charcoal";
 };
 
 export default function Calendar() {
@@ -53,64 +100,72 @@ export default function Calendar() {
   const [viewDate, setViewDate] = useState<Date | null>(null);
   const [today, setToday] = useState<Date | null>(null);
 
-  const {logs, error, loading} = useLogs();
+  const { logs, error, loading } = useLogs();
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    const init = () => {
-      const now = new Date();
+    const now = new Date();
 
-      setToday(now);
-      setViewDate(new Date(now.getFullYear(), now.getMonth(), 1));
-    }
-    init()
+    setToday(now);
+    setViewDate(new Date(now.getFullYear(), now.getMonth(), 1));
   }, []);
+
+  useEffect(() => {
+    if (!selected) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelected(null);
+    };
+
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [selected]);
 
   if (!today || !viewDate || loading) {
     return (
-      <section className="text-sm text-[#626A79]">
+      <section className="text-sm text-muted-foreground">
         Loading activity...
       </section>
     );
   }
 
   if (error) {
-    return (
-      <section className="text-sm text-red-400">{error}</section>
-    );
+    return <section className="text-sm text-destructive">{error}</section>;
   }
 
-  // Month navigation
   const changeMonth = (amount: number) => {
     setViewDate(
-      new Date(viewDate.getFullYear(), viewDate.getMonth() + amount, 1)
+      new Date(viewDate.getFullYear(), viewDate.getMonth() + amount, 1),
     );
 
     setSelected(null);
   };
 
-  const isCurrentMonth =
-    viewDate.getFullYear() === today.getFullYear() &&
-    viewDate.getMonth() === today.getMonth();
-
-  const todayKey = getDateKey(today);
-
-  // Generate current month's days
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth();
 
+  const isCurrentMonth =
+    year === today.getFullYear() && month === today.getMonth();
+
+  const todayKey = getDateKey(today);
   const firstDay = new Date(year, month, 1).getDay();
   const totalDays = new Date(year, month + 1, 0).getDate();
 
-  const logMap = new Map(logs.map((log) => [log.date, log]));
+  const logMap = new Map(logs.map((log) => [normalizeDate(log.date), log]));
 
   const days: (Day | null)[] = [];
 
-  // Empty cells before the first day
   for (let i = 0; i < firstDay; i++) {
     days.push(null);
   }
 
-  // Actual days
   for (let i = 1; i <= totalDays; i++) {
     const date = getDateKey(new Date(year, month, i));
 
@@ -120,7 +175,6 @@ export default function Calendar() {
     });
   }
 
-  // Fill remaining cells to complete the last week
   while (days.length % 7 !== 0) {
     days.push(null);
   }
@@ -132,157 +186,209 @@ export default function Calendar() {
     year: "numeric",
   });
 
+  const selectedDay = days.find((day) => day?.date === selected);
+
   return (
-    <section className="mb-8 w-full">
-      <h2 className="whitespace-nowrap text-3xl font-bold mb-2">
-        Sadhana Activity
-      </h2>
+    <LayoutGroup id="sadhana-calendar">
+      <section className="flex w-full flex-col gap-4 pb-4">
+        <h2 className="text-4xl font-extrabold tracking-tight">
+          Sadhana activity
+        </h2>
 
-      {/* Contribution Graph*/}
-      <div
-        className="mt-6 grid max-w-md grid-flow-col gap-x-2 gap-y-1 px-2"
-        style={{
-          gridTemplateColumns: `auto repeat(${weekCount}, minmax(0, 1fr))`,
-          gridTemplateRows: "repeat(7, auto)",
-        }}
-      >
-        {/* Weekday labels */}
-        {WEEKDAYS.map((day) => (
-          <div
-            key={day}
-            className="flex items-center pr-1 text-md text-[#626A79]"
-          >
-            {day}
-          </div>
-        ))}
-
-        {/* Day squares */}
-        {days.map((day, index) => {
-          // Padding cells stay invisible so the month reads as its true shape
-          if (!day) {
-            return (
-              <div key={`empty-${index}`} className="aspect-square w-full" />
-            );
-          }
-
-          const isSelected = selected === day.date;
-          const isToday = day.date === todayKey;
-          const isFuture = day.date > todayKey;
-
-          const date = new Date(`${day.date}T12:00:00`);
-
-          const label = date.toLocaleDateString("en-US", {
-            month: "long",
-            day: "numeric",
-            year: "numeric",
-          });
-
-          // Keep the tooltip inside the card at the left and right edges
-          const column = Math.floor(index / 7);
-          const tooltipAlign =
-            weekCount > 2 && column === 0
-              ? "left-0"
-              : weekCount > 2 && column === weekCount - 1
-              ? "right-0"
-              : "left-1/2 -translate-x-1/2";
-
-          const arrowAlign =
-            weekCount > 2 && column === 0
-              ? "left-3"
-              : weekCount > 2 && column === weekCount - 1
-              ? "right-3"
-              : "left-1/2 -translate-x-1/2";
-
-          return (
-            <div
-              key={day.date}
-              className="relative aspect-square w-full"
-            >
-              <button
-                type="button"
-                aria-label={`${label}: ${
-                  day.log ? `${day.log.day_score}%` : "No log"
-                }`}
-                aria-pressed={isSelected}
-                onClick={() => setSelected(isSelected ? null : day.date)}
-                className={`h-full w-full rounded-lg outline-none transition-all duration-300 
-                  hover:scale-110 hover:ring-1 hover:ring-white/70 focus-visible:ring-2 focus-visible:ring-white/70 ${getIntensity(
-                  day.log?.day_score
-                )} ${isFuture ? "opacity-40" : ""} ${
-                  isToday && !isSelected
-                    ? "ring-2 ring-inset ring-amber-500 bg-amber-500/60"
-                    : ""
-                } ${isSelected ? "z-10 scale-110 ring-2 ring-white/70" : ""}`}
-              />
-
-              {/* Tooltip */}
-              {isSelected && (
-                <div
-                  className={`absolute bottom-full z-50 mb-2.5 w-52 rounded-xl border border-white/10 bg-[#252936] p-3 text-left shadow-2xl ${tooltipAlign}`}
-                >
-                  <p className="text-xs font-semibold text-[#CDD6E0]">
-                    {label}
-                  </p>
-
-                  {day.log ? (
-                    <>
-                      <p className="mt-2 text-2xl font-bold text-green-400">
-                        {day.log.day_score}%
-                      </p>
-
-                      <div className="mt-2 space-y-1 text-xs leading-relaxed text-[#CDD6E0]">
-                        {day.log.summary
-                          ? day.log.summary.split(",").map((item, index) => (
-                              <p key={index} className="break-words">
-                                {item.trim()}
-                              </p>
-                            ))
-                          : "No summary available."}
-                      </div>                    
-                    </>
-                  ) : (
-                    <p className="mt-2 text-xs text-[#626A79]">
-                      No activity logged.
-                    </p>
-                  )}
-
-                  <div
-                    className={`absolute top-full border-[6px] border-transparent border-t-[#252936] ${arrowAlign}`}
-                  />
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-      {/* Header */}
-      <div className="mt-6 flex flex-wrap items-center justify-between">
-        {/* Month Navigation */}
-        <div className="flex items-center justify-center w-full gap-4">
-          <button
+        {/* Month navigation */}
+        <div className="flex items-center justify-between">
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.9 }}
             onClick={() => changeMonth(-1)}
-            className="rounded-lg p-1.5 text-[#626A79] outline-none transition hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60"
             aria-label="Previous month"
+            className="grid size-9 place-items-center rounded-full border border-border bg-secondary"
           >
-            <ChevronLeft size={20} />
-          </button>
+            <ChevronLeft size={18} />
+          </motion.button>
 
-          <span className="min-w-28 text-center text-md font-medium text-[#CDD6E0]">
-            {monthName}
-          </span>
+          <span className="text-base font-bold">{monthName}</span>
 
-          <button
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.9 }}
             onClick={() => changeMonth(1)}
             disabled={isCurrentMonth}
-            className="rounded-lg p-1.5 text-[#626A79] outline-none transition hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-not-allowed disabled:opacity-20 disabled:hover:bg-transparent"
             aria-label="Next month"
+            className="grid size-9 place-items-center rounded-full border border-border bg-secondary disabled:cursor-not-allowed disabled:opacity-30"
           >
-            <ChevronRight size={20} />
-          </button>
+            <ChevronRight size={18} />
+          </motion.button>
         </div>
-      </div>
 
+        {/* Animated keypad */}
+        <motion.div
+          key={`${year}-${month}`}
+          variants={gridVariants}
+          initial={reduceMotion ? false : "hidden"}
+          whileInView="visible"
+          viewport={{
+            once: false,
+            amount: 0.2,
+          }}
+          className="grid grid-flow-col gap-1"
+          style={{
+            gridTemplateColumns: `2.5rem repeat(${weekCount}, minmax(0, 1fr))`,
+            gridTemplateRows: "repeat(7, auto)",
+          }}
+        >
+          {WEEKDAYS.map((day) => (
+            <div key={day} className="flex items-center text-xs font-semibold">
+              {day}
+            </div>
+          ))}
 
-    </section>
+          {days.map((day, index) => {
+            if (!day) {
+              return <div key={`empty-${index}`} className="h-10" />;
+            }
+
+            const isToday = day.date === todayKey;
+            const isFuture = day.date > todayKey;
+
+            return (
+              <motion.button
+                key={day.date}
+                type="button"
+                layoutId={`day-${day.date}`}
+                variants={keyVariants}
+                custom={{ date: day.date, isFuture }}
+                whileHover={reduceMotion ? undefined : { scale: 1.04 }}
+                whileTap={reduceMotion ? undefined : { scale: 0.92 }}
+                transition={{
+                  layout: reduceMotion ? { duration: 0 } : layoutTransition,
+                }}
+                onClick={() => setSelected(day.date)}
+                aria-label={`${day.date}: ${
+                  day.log ? `${day.log.day_score}%` : "No log"
+                }`}
+                aria-current={isToday ? "date" : undefined}
+                className={`
+                  grid h-10 place-items-center
+                  text-xs font-bold
+                  focus-visible:ring-2 focus-visible:ring-ring
+                  ${getIntensity(day.log?.day_score)}
+                  ${isToday ? "ring-2 ring-inset ring-foreground" : ""}
+                `}
+              >
+                {Number(day.date.slice(-2))}
+              </motion.button>
+            );
+          })}
+        </motion.div>
+
+        {/* Legend */}
+        <div className="flex items-center justify-end gap-2 text-xs text-muted-foreground">
+          <span>Low</span>
+
+          <div className="flex gap-1">
+            <div className="size-4 bg-activity-0" />
+            <div className="size-4 bg-activity-1" />
+            <div className="size-4 bg-activity-2" />
+            <div className="size-4 bg-activity-3" />
+            <div className="size-4 bg-activity-4" />
+          </div>
+
+          <span>High</span>
+        </div>
+
+        {/* Shared layout summary */}
+        <AnimatePresence>
+          {selectedDay && (
+            <motion.div
+              key={selectedDay.date}
+              layoutRoot
+              className="fixed inset-0 z-[60] grid place-items-center p-5"
+            >
+              {/* Backdrop */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
+                onClick={() => setSelected(null)}
+                className="absolute inset-0 bg-charcoal/50 backdrop-blur-sm"
+              />
+
+              {/* Expanding cell */}
+              <motion.div
+                layoutId={`day-${selectedDay.date}`}
+                transition={{
+                  layout: reduceMotion ? { duration: 0 } : layoutTransition,
+                }}
+                role="dialog"
+                aria-label="Daily Sadhana summary"
+                className={`
+                  relative z-10 flex max-h-[75dvh]
+                  w-full max-w-sm flex-col gap-5
+                  overflow-y-auto rounded-2xl p-6
+                  ${getIntensity(selectedDay.log?.day_score)}
+                `}
+              >
+                {/* Content appears after expansion */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{
+                    delay: reduceMotion ? 0 : 0.2,
+                    duration: 0.2,
+                  }}
+                  className="flex flex-col gap-5"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-bold">
+                      {new Date(
+                        `${selectedDay.date}T12:00:00`,
+                      ).toLocaleDateString("en-US", {
+                        month: "long",
+                        day: "numeric",
+                        year: "numeric",
+                      })}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelected(null)}
+                      aria-label="Close summary"
+                      className="grid size-9 place-items-center rounded-full border border-current"
+                    >
+                      <X size={20} />
+                    </button>
+                  </div>
+
+                  <div className="font-display text-8xl leading-none">
+                    {selectedDay.log?.day_score ?? 0}%
+                  </div>
+
+                  {selectedDay.log ? (
+                    <div className="flex flex-col gap-2 border-t border-current/20 pt-4">
+                      {selectedDay.log.summary ? (
+                        selectedDay.log.summary
+                          .split(",")
+                          .map((item, index) => (
+                            <p key={index} className="text-sm font-medium">
+                              {item.trim()}
+                            </p>
+                          ))
+                      ) : (
+                        <p className="text-sm">No summary available.</p>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-sm">No activity logged.</p>
+                  )}
+                </motion.div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </section>
+    </LayoutGroup>
   );
 }

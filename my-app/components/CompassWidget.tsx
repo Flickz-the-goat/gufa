@@ -32,17 +32,11 @@ const CARDINAL_LABELS = [
 const subscribe = () => () => {};
 
 function getSupportedSnapshot() {
-  return (
-    typeof window !== "undefined" &&
-    "DeviceOrientationEvent" in window
-  );
+  return typeof window !== "undefined" && "DeviceOrientationEvent" in window;
 }
 
 function getPermissionSnapshot() {
-  if (
-    typeof window === "undefined" ||
-    !("DeviceOrientationEvent" in window)
-  ) {
+  if (typeof window === "undefined" || !("DeviceOrientationEvent" in window)) {
     return false;
   }
 
@@ -98,7 +92,7 @@ function readHeading(event: DeviceOrientationEvent): number | null {
   return null;
 }
 
-function CompassFace() {
+function CompassFace({ target }: { target?: string }) {
   return (
     <g aria-hidden="true">
       {Array.from({ length: TICK_COUNT }, (_, tick) => {
@@ -140,6 +134,9 @@ function CompassFace() {
             fill="currentColor"
             fontSize="12"
             fontWeight="600"
+            className={
+              text === target ? "text-hero font-extrabold" : "text-foreground"
+            }
           >
             {text}
           </text>
@@ -157,231 +154,257 @@ export type CompassWidgetProps = Readonly<
   } & ComponentPropsWithoutRef<"div">
 >;
 
-export const CompassWidget = forwardRef<
-  HTMLDivElement,
-  CompassWidgetProps
->(({ className, heading: fallbackHeading = 0, target, setBg, ...props }, ref) => {
-  const [heading, setHeading] = useState(
-    normalizeHeading(fallbackHeading),
-  );
+export const CompassWidget = forwardRef<HTMLDivElement, CompassWidgetProps>(
+  (
+    { className, heading: fallbackHeading = 0, target, setBg, ...props },
+    ref,
+  ) => {
+    const [heading, setHeading] = useState(normalizeHeading(fallbackHeading));
 
-  const [permissionGranted, setPermissionGranted] = useState(false);
-  const [permissionDenied, setPermissionDenied] = useState(false);
-  const [active, setActive] = useState(false);
+    const [permissionGranted, setPermissionGranted] = useState(false);
+    const [permissionDenied, setPermissionDenied] = useState(false);
+    const [active, setActive] = useState(false);
 
-  const supported = useSyncExternalStore(
-    subscribe,
-    getSupportedSnapshot,
-    getServerSnapshot,
-  );
-
-  const permissionRequired = useSyncExternalStore(
-    subscribe,
-    getPermissionSnapshot,
-    getServerSnapshot,
-  );
-
-  const listeningRef = useRef(false);
-
-  const eventNameRef = useRef<
-    "deviceorientationabsolute" | "deviceorientation"
-  >("deviceorientation");
-
-  const onOrientation = useCallback((event: DeviceOrientationEvent) => {
-    const next = readHeading(event);
-    if (next === null) return;
-
-    setHeading((previous) => {
-      if (Math.abs(previous - next) < 0.5) return previous;
-      return next;
-    });
-
-    setActive(true);
-  }, []);
-
-  const startListening = useCallback(() => {
-    if (!supported || listeningRef.current) return;
-
-    const absoluteSupported =
-      "ondeviceorientationabsolute" in window;
-
-    eventNameRef.current = absoluteSupported
-      ? "deviceorientationabsolute"
-      : "deviceorientation";
-
-    window.addEventListener(
-      eventNameRef.current,
-      onOrientation as EventListener,
+    const supported = useSyncExternalStore(
+      subscribe,
+      getSupportedSnapshot,
+      getServerSnapshot,
     );
 
-    listeningRef.current = true;
-  }, [onOrientation, supported]);
-
-  const stopListening = useCallback(() => {
-    if (!listeningRef.current) return;
-
-    window.removeEventListener(
-      eventNameRef.current,
-      onOrientation as EventListener,
+    const permissionRequired = useSyncExternalStore(
+      subscribe,
+      getPermissionSnapshot,
+      getServerSnapshot,
     );
 
-    listeningRef.current = false;
-  }, [onOrientation]);
+    const listeningRef = useRef(false);
 
-  const enableCompass = useCallback(async () => {
-    if (!supported || !window.isSecureContext) {
-      setPermissionDenied(true);
-      return;
-    }
+    const eventNameRef = useRef<
+      "deviceorientationabsolute" | "deviceorientation"
+    >("deviceorientation");
 
-    try {
-      const OrientationEvent =
-        window.DeviceOrientationEvent as OrientationConstructor;
+    const onOrientation = useCallback((event: DeviceOrientationEvent) => {
+      const next = readHeading(event);
+      if (next === null) return;
 
-      if (typeof OrientationEvent.requestPermission === "function") {
-        const result = await OrientationEvent.requestPermission();
+      setHeading((previous) => {
+        if (Math.abs(previous - next) < 0.5) return previous;
+        return next;
+      });
 
-        if (result !== "granted") {
-          setPermissionDenied(true);
-          return;
-        }
+      setActive(true);
+    }, []);
+
+    const startListening = useCallback(() => {
+      if (!supported || listeningRef.current) return;
+
+      const absoluteSupported = "ondeviceorientationabsolute" in window;
+
+      eventNameRef.current = absoluteSupported
+        ? "deviceorientationabsolute"
+        : "deviceorientation";
+
+      window.addEventListener(
+        eventNameRef.current,
+        onOrientation as EventListener,
+      );
+
+      listeningRef.current = true;
+    }, [onOrientation, supported]);
+
+    const stopListening = useCallback(() => {
+      if (!listeningRef.current) return;
+
+      window.removeEventListener(
+        eventNameRef.current,
+        onOrientation as EventListener,
+      );
+
+      listeningRef.current = false;
+    }, [onOrientation]);
+
+    const enableCompass = useCallback(async () => {
+      if (!supported || !window.isSecureContext) {
+        setPermissionDenied(true);
+        return;
       }
 
-      setPermissionDenied(false);
-      setPermissionGranted(true);
+      try {
+        const OrientationEvent =
+          window.DeviceOrientationEvent as OrientationConstructor;
+
+        if (typeof OrientationEvent.requestPermission === "function") {
+          const result = await OrientationEvent.requestPermission();
+
+          if (result !== "granted") {
+            setPermissionDenied(true);
+            return;
+          }
+        }
+
+        setPermissionDenied(false);
+        setPermissionGranted(true);
+        startListening();
+      } catch (error) {
+        console.error("Compass permission error:", error);
+        setPermissionDenied(true);
+      }
+    }, [startListening, supported]);
+
+    // Start automatically on browsers that do not require permission.
+    useEffect(() => {
+      if (!supported || permissionRequired) return;
+
       startListening();
-    } catch (error) {
-      console.error("Compass permission error:", error);
-      setPermissionDenied(true);
-    }
-  }, [startListening, supported]);
 
-  // Start automatically on browsers that do not require permission.
-  useEffect(() => {
-    if (!supported || permissionRequired) return;
+      return stopListening;
+    }, [supported, permissionRequired, startListening, stopListening]);
 
-    startListening();
+    // Target detection.
+    const targetDirection = target?.trim().toUpperCase();
 
-    return stopListening;
-  }, [supported, permissionRequired, startListening, stopListening]);
+    const isFacingTarget = active && getDirection(heading) === targetDirection;
 
-  // Target detection.
-  useEffect(() => {
-    if (!target || !setBg) return;
+    useEffect(() => {
+      setBg?.(isFacingTarget);
+    }, [isFacingTarget, setBg]);
 
-    const isFacingTarget =
-      getDirection(heading) === target.trim().toUpperCase();
+    const compassEnabled = !permissionRequired || permissionGranted;
 
-    setBg(isFacingTarget);
-  }, [heading, target, setBg]);
+    const showEnableButton =
+      supported &&
+      permissionRequired &&
+      !permissionGranted &&
+      !permissionDenied;
 
-  const compassEnabled = !permissionRequired || permissionGranted;
+    return (
+      <div
+        ref={ref}
+        data-slot="minimal-compass-widget"
+        className={cn("mx-auto w-full max-w-72 select-none py-4", className)}
+        {...props}
+      >
+        {/* Compass */}
+        <div className="relative mx-auto aspect-square w-full">
+          <svg
+            viewBox="0 0 200 200"
+            className="h-full w-full text-foreground"
+            role="img"
+            aria-label={`Compass heading ${Math.round(heading)} degrees`}
+          >
+            {/* Outer ring */}
+            <circle
+              cx={CX}
+              cy={CY}
+              r="91"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={isFacingTarget ? 1.8 : 1}
+              className={cn(
+                "transition-colors duration-300",
+                isFacingTarget ? "text-hero" : "text-border",
+              )}
+            />
 
-  const showEnableButton =
-    supported &&
-    permissionRequired &&
-    !permissionGranted &&
-    !permissionDenied;
+            {/* Inner ring */}
+            <circle
+              cx={CX}
+              cy={CY}
+              r="62"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="0.8"
+              opacity={0.12}
+            />
 
-  return (
-    <div
-      ref={ref}
-      data-slot="minimal-compass-widget"
-      className={cn(
-        "mx-auto w-full max-w-60 rounded-2xl bg-transparent p-3",
-        "select-none",
-        className,
-      )}
-      {...props}
-    >
-      {/* Compass */}
-      <div className="relative mx-auto aspect-square w-full max-w-52">
-        <svg
-          viewBox="0 0 200 200"
-          className="h-full w-full text-gray-300"
-          role="img"
-          aria-label={`Compass heading ${Math.round(heading)} degrees`}
-        >
-          <circle
-            cx={CX}
-            cy={CY}
-            r="91"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1"
-            opacity="0.12"
-          />
+            {/* Rotating dial */}
+            <g transform={`rotate(${-heading} ${CX} ${CY})`}>
+              <CompassFace target={targetDirection} />
+            </g>
 
-          <circle
-            cx={CX}
-            cy={CY}
-            r="62"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1"
-            opacity="0.08"
-          />
+            {/* Fixed direction indicator */}
+            <path d="M100 3 L94 14 L106 14 Z" className="fill-hero" />
+          </svg>
 
-          {/* Rotating compass dial */}
-          <g transform={`rotate(${-heading} ${CX} ${CY})`}>
-            <CompassFace />
-          </g>
-
-          {/* Fixed north indicator */}
-          <path
-            d="M100 3 L95 12 L105 12 Z"
-            className="fill-amber-500"
-          />
-        </svg>
-      </div>
-
-      {/* Heading */}
-      <div className="text-center">
-        <p className="text-lg font-semibold tracking-widest text-white">
-          {getDirection(heading)}
-        </p>
-     </div>
-
-      {/* Enable permission */}
-      {showEnableButton && (
-        <button
-          type="button"
-          onClick={() => void enableCompass()}
-          className="
-            mt-3 min-h-10 w-full rounded-full
-            bg-amber-500 px-4 py-2
-            text-sm font-semibold text-black
-            transition-colors hover:bg-amber-400
-            focus-visible:outline-none
-            focus-visible:ring-2 focus-visible:ring-amber-400
+          {/* Central heading */}
+          <div
+            className="
+            pointer-events-none absolute inset-0
+            flex flex-col items-center justify-center
           "
-        >
-          Enable compass
-        </button>
-      )}
+          >
+            <span
+              className="
+              text-6xl font-extrabold
+              leading-none tracking-tighter
+            "
+            >
+              {getDirection(heading)}
+            </span>
 
-      {/* Status */}
-      {!supported && (
-        <p className="mt-3 text-center text-xs text-red-400">
-          Device orientation is not supported by this browser.
-        </p>
-      )}
+            <span
+              className="
+              mt-1 text-sm font-bold
+              tabular-nums text-muted-foreground
+            "
+            >
+              {Math.round(heading) % 360}°
+            </span>
+          </div>
+        </div>
 
-      {permissionDenied && (
-        <p className="mt-3 text-center text-xs text-red-400">
-          Compass access unavailable. Check browser permissions
-          and ensure you are using HTTPS.
-        </p>
-      )}
+        {/* Target status */}
+        {targetDirection && active && (
+          <p
+            aria-live="polite"
+            className={cn(
+              "text-center text-sm font-bold",
+              isFacingTarget ? "text-hero" : "text-muted-foreground",
+            )}
+          >
+            {isFacingTarget ? "Aligned" : `Face ${targetDirection}`}
+          </p>
+        )}
 
-      {compassEnabled && !active && supported && (
-        <p className="mt-3 text-center text-xs text-gray-400">
-          Waiting for compass sensor...
-        </p>
-      )}
-    </div>
-  );
-});
+        {/* Enable compass */}
+        {showEnableButton && (
+          <button
+            type="button"
+            onClick={() => void enableCompass()}
+            className="
+              mt-4 min-h-12 w-full rounded-full
+              bg-primary px-5 py-3
+              text-sm font-bold text-primary-foreground
+              transition-transform active:scale-95
+              focus-visible:ring-2 focus-visible:ring-ring
+            "
+          >
+            Enable compass
+          </button>
+        )}
+
+        {/* Status */}
+        {!supported && (
+          <p className="mt-3 text-center text-xs text-destructive">
+            Device orientation is not supported by this browser.
+          </p>
+        )}
+
+        {permissionDenied && (
+          <p className="mt-3 text-center text-xs text-destructive">
+            Compass access unavailable. Check browser permissions and ensure you
+            are using HTTPS.
+          </p>
+        )}
+
+        {compassEnabled && !active && supported && !permissionDenied && (
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            Waiting for compass sensor...
+          </p>
+        )}
+      </div>
+    );
+  },
+);
 
 CompassWidget.displayName = "CompassWidget";
-
