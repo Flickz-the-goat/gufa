@@ -144,34 +144,10 @@ export default function BigCard() {
                 </motion.span>
               ))}
           </motion.h1>
-
-          {/* Fire artwork */}
-          <motion.div
-            className="
-              absolute -bottom-3 -right-8 z-10
-              w-[85%] origin-bottom
-            "
-            initial={reduceMotion ? false : { y: "-260%", rotate: 0 }}
-            animate={
-              reduceMotion
-                ? { y: "0%", rotate: 0 }
-                : {
-                    y: ["-260%", "0%", "-14%", "0%"],
-                    rotate: [0, 0, 7, 0],
-                  }
-            }
-            transition={{
-              duration: reduceMotion ? 0 : 0.9,
-              times: [0, 0.3, 0.9, 1],
-              ease: [
-                "easeIn", // Accelerate downward
-                "easeOut", // Bounce upward and tilt right
-                "easeIn", // Return to resting position
-              ],
-            }}
-          >
+          {/* Mountain artwork */}
+          <div className="pointer-events-none absolute bottom-0 right-0 z-10 w-[90%]">
             <Fire score={loading ? 100 : progress} />
-          </motion.div>
+          </div>
         </div>
         {/* Progress and action */}
         <div className="grid grid-cols-[1.5fr_1fr] items-end gap-4">
@@ -220,7 +196,7 @@ export default function BigCard() {
             >
               <motion.div
                 style={{ width: progressWidth }}
-                className="h-full rounded-full bg-hero"
+                className="h-full rounded-full bg-hero dark:bg-charcoal"
               />
             </div>
           </div>

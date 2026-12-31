@@ -11,6 +11,7 @@ import {
 } from "framer-motion";
 
 import { Logs, useLogs } from "@/lib/log_context";
+import RefreshLogsButton from "./RefreshLogsButton";
 
 interface Day {
   date: string;
@@ -191,10 +192,13 @@ export default function Calendar() {
   return (
     <LayoutGroup id="sadhana-calendar">
       <section className="flex w-full flex-col gap-4 pb-4">
-        <h2 className="text-4xl font-extrabold tracking-tight">
-          Sadhana activity
-        </h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-4xl font-extrabold tracking-tight">
+            Sadhana activity
+          </h2>
 
+          <RefreshLogsButton />
+        </div>
         {/* Month navigation */}
         <div className="flex items-center justify-between">
           <motion.button
