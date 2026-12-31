@@ -49,7 +49,7 @@ export default function List({
   );
 
   return (
-    <section className="@container flex w-full flex-col gap-4">
+    <section className="@container flex w-full flex-col gap-4 px-3">
       {/* Hero */}
       <div
         className={`relative isolate overflow-hidden ${

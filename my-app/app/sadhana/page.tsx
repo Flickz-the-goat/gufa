@@ -6,11 +6,12 @@ import { motion, useReducedMotion, type Variants } from "framer-motion";
 
 import { sadhana_list } from "@/lists/sadhana_list";
 import { mini_sadhana_list } from "@/lists/mini_sadhana_list";
+import styles from "./SadhanaPage.module.css";
 
 const spring = {
   type: "spring" as const,
   stiffness: 450,
-  damping: 19,
+  damping: 24,
   mass: 0.7,
 };
 
@@ -21,17 +22,15 @@ const cardVariants: Variants = {
     y: 0,
     transition: spring,
   },
-
   hover: {
     scaleX: 1.01,
     scaleY: 1.01,
     y: -2,
     transition: spring,
   },
-
   press: {
-    scaleX: 1.025,
-    scaleY: 0.94,
+    scaleX: 1.015,
+    scaleY: 0.95,
     y: 3,
     transition: { duration: 0.12 },
   },
@@ -42,14 +41,12 @@ const triangleVariants: Variants = {
     y: 0,
     transition: spring,
   },
-
   hover: (index: number) => ({
-    y: (index - 1) * 7,
+    y: (index - 1) * 5,
     transition: spring,
   }),
-
   press: (index: number) => ({
-    y: (1 - index) * 15,
+    y: (1 - index) * 10,
     transition: { duration: 0.12 },
   }),
 };
@@ -59,14 +56,12 @@ const archVariants: Variants = {
     scaleY: 1,
     transition: spring,
   },
-
   hover: (index: number) => ({
-    scaleY: 1.05 + index * 0.07,
+    scaleY: 1.03 + index * 0.055,
     transition: spring,
   }),
-
   press: {
-    scaleY: 0.7,
+    scaleY: 0.74,
     transition: { duration: 0.12 },
   },
 };
@@ -76,120 +71,140 @@ const arrowVariants: Variants = {
     x: 0,
     transition: spring,
   },
-
   hover: {
-    x: 5,
+    x: 4,
     transition: spring,
   },
-
   press: {
-    x: 9,
+    x: 7,
     transition: { duration: 0.12 },
   },
 };
 
-// Geometric artwork
+const trianglePaths = [
+  "M80 14 L13 89 H147 Z",
+  "M80 38 L13 113 H147 Z",
+  "M80 62 L13 137 H147 Z",
+];
+
+const archPaths = [
+  "M150 124 A70 70 0 0 0 10 124",
+  "M134 124 A54 54 0 0 0 26 124",
+  "M118 124 A38 38 0 0 0 42 124",
+  "M102 124 A22 22 0 0 0 58 124",
+];
+
 function PracticeSymbol({ index }: { index: number }) {
   const reduceMotion = useReducedMotion();
   const isTriangle = index % 2 === 0;
-
-  const paths = isTriangle
-    ? ["M80 8 L10 88 H150 Z", "M80 30 L10 110 H150 Z", "M80 52 L10 132 H150 Z"]
-    : [
-        "M150 118 A70 70 0 0 0 10 118",
-        "M132 118 A52 52 0 0 0 28 118",
-        "M114 118 A34 34 0 0 0 46 118",
-        "M96 118 A16 16 0 0 0 64 118",
-      ];
+  const paths = isTriangle ? trianglePaths : archPaths;
 
   return (
     <svg
-      viewBox="0 0 160 140"
+      viewBox="0 0 160 150"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="3.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden="true"
-      className="w-full max-w-44 overflow-visible"
+      className={styles.symbol}
     >
-      {paths.map((path, i) => (
-        <motion.g
-          key={path}
-          custom={i}
-          variants={isTriangle ? triangleVariants : archVariants}
-          style={{
-            transformBox: "fill-box",
-            transformOrigin: isTriangle ? "center" : "center bottom",
-          }}
-        >
-          {isTriangle ? (
-            /* Triangles shoot upwards individually */
-            <motion.path
-              d={path}
-              initial={reduceMotion ? false : { y: 140 }}
-              animate={{
-                y: reduceMotion ? 0 : [240, -6, 0],
-              }}
-              transition={{
-                duration: reduceMotion ? 0 : 0.6,
-                delay: reduceMotion ? 0 : 0.15 + i * 0.12,
-                times: [0, 0.75, 1],
-                ease: ["easeOut", "easeInOut"],
-              }}
-            />
-          ) : (
-            /* Arcs draw from right to left */
-            <motion.path
-              d={path}
-              initial={reduceMotion ? false : { pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{
-                duration: reduceMotion ? 0 : 0.75,
-                delay: reduceMotion ? 0 : 0.15 + i * 0.12,
-                ease: [0.4, 0, 0.2, 1],
-              }}
-            />
-          )}
-        </motion.g>
-      ))}
+      {/* Printed construction lines, behind the main forms. */}
+      <g stroke="currentColor" strokeWidth="0.8" opacity=".35">
+        <path d="M4 124H156 M80 3V145" strokeDasharray="2 4" />
+        <circle cx="80" cy="80" r="68" />
+        <path d="M4 124H18 M142 124H156" strokeWidth="1.5" />
+      </g>
+
+      {/* A sun disc anchors the mountain or arch motif. */}
+      <motion.circle
+        cx="80"
+        cy={isTriangle ? 56 : 47}
+        r={isTriangle ? 33 : 31}
+        fill="var(--poster-sun)"
+        initial={reduceMotion ? false : { opacity: 0, scale: 0.75 }}
+        animate={{ opacity: 0.95, scale: 1 }}
+        transition={{
+          duration: reduceMotion ? 0 : 0.55,
+          delay: reduceMotion ? 0 : 0.08,
+          ease: [0.16, 1, 0.3, 1],
+        }}
+        style={{ transformBox: "fill-box", transformOrigin: "center" }}
+      />
+
+      <g stroke="var(--poster-symbol)" strokeWidth="2.8">
+        {paths.map((path, i) => (
+          <motion.g
+            key={path}
+            custom={i}
+            variants={isTriangle ? triangleVariants : archVariants}
+            style={{
+              transformBox: "fill-box",
+              transformOrigin: isTriangle ? "center" : "center bottom",
+            }}
+          >
+            {isTriangle ? (
+              <motion.path
+                d={path}
+                initial={reduceMotion ? false : { y: 120 }}
+                animate={{ y: reduceMotion ? 0 : [120, -5, 0] }}
+                transition={{
+                  duration: reduceMotion ? 0 : 0.62,
+                  delay: reduceMotion ? 0 : 0.12 + i * 0.1,
+                  times: [0, 0.76, 1],
+                  ease: ["easeOut", "easeInOut"],
+                }}
+              />
+            ) : (
+              <motion.path
+                d={path}
+                initial={reduceMotion ? false : { pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{
+                  duration: reduceMotion ? 0 : 0.72,
+                  delay: reduceMotion ? 0 : 0.12 + i * 0.1,
+                  ease: [0.4, 0, 0.2, 1],
+                }}
+              />
+            )}
+          </motion.g>
+        ))}
+      </g>
+
+      <path
+        d="M4 145H156"
+        stroke="currentColor"
+        strokeWidth="1"
+        opacity=".45"
+      />
     </svg>
   );
 }
+
 export default function SadhanaPage() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <section className="@container mx-auto flex w-full max-w-xl flex-col gap-6 py-4">
-      {/* Header */}
-      <header className="space-y-3">
-        <Link
-          href="/"
-          className="flex w-fit items-center gap-2 text-sm font-semibold"
-        >
-          <ArrowLeft size={18} />
+    <section
+      className={`@container mx-auto flex w-full max-w-lg flex-col gap-6 px-3 py-4 ${styles.page}`}
+    >
+      <header className={styles.header}>
+        <Link href="/" className={styles.backLink}>
+          <ArrowLeft size={17} strokeWidth={2} />
           Home
         </Link>
 
-        <h1
-          className="
-            font-display text-hero
-            text-[clamp(3rem,13cqw,6rem)]
-            leading-none tracking-tight
-          "
-        >
-          SADHANA
-        </h1>
+        <h1 className={styles.heading}>SADHANA</h1>
       </header>
 
-      {/* Primary Sadhanas */}
-      <section className="grid grid-cols-2 gap-2.5">
+      {/* Primary practices — a pair of theme-aware printed posters. */}
+      <section
+        aria-label="Primary sadhanas"
+        className="grid grid-cols-2 gap-2.5"
+      >
         {sadhana_list.map((item, index) => {
-          const inverse = index % 2 !== 0;
-
           const words = item.name.trim().split(/\s+/);
-
           const longestWord = Math.max(1, ...words.map((word) => word.length));
-
-          const titleSize = Math.min(23, 160 / longestWord);
+          const titleSize = Math.min(23, 154 / longestWord);
 
           return (
             <motion.div
@@ -203,53 +218,28 @@ export default function SadhanaPage() {
             >
               <Link
                 href={item.endpoint}
-                className={`
-                  @container group relative isolate
-                  flex w-full aspect-[2/3] min-h-52 flex-col
-                  overflow-hidden rounded-sm border p-3
-
-                  ${
-                    inverse
-                      ? "border-[#141210] bg-[#141210] text-[#F3E9D7]"
-                      : "border-[#141210]/15 bg-[#F3E9D7] text-[#141210]"
-                  }
-                `}
+                className={`@container hero-sky ${styles.poster} ${
+                  index % 2 === 0 ? styles.paper : styles.ink
+                }`}
               >
-                {/* Practice title */}
                 <h2
-                  className="
-                    font-display uppercase tracking-tight
-                    leading-[0.92] pb-[0.4em]
-                  "
+                  className={styles.posterTitle}
                   style={{
-                    fontSize: `clamp(1.125rem, ${titleSize}cqw, 3rem)`,
+                    fontSize: `clamp(0.875rem, ${titleSize}cqw, 3rem)`,
                   }}
                 >
-                  <span className="block origin-top scale-y-[1.25]">
-                    {words.map((word, i) => (
-                      <span key={i} className="block">
-                        {word}
-                      </span>
-                    ))}
-                  </span>
+                  {words.map((word, i) => (
+                    <span key={i}>{word}</span>
+                  ))}
                 </h2>
 
-                {/* Animated geometric artwork */}
-                <div
-                  className={`
-                    flex min-h-0 flex-1
-                    items-center justify-center px-2
-
-                    ${inverse ? "text-[#F3E9D7]" : "text-[#D52D08]"}
-                  `}
-                >
+                <div className={styles.artwork}>
                   <PracticeSymbol index={index} />
                 </div>
 
-                {/* Animated arrow */}
-                <div className="flex justify-end pt-1">
+                <div className={styles.posterFooter} aria-hidden="true">
                   <motion.div variants={arrowVariants}>
-                    <ArrowRight size={30} strokeWidth={2.5} />
+                    <ArrowRight size={27} strokeWidth={2.1} />
                   </motion.div>
                 </div>
               </Link>
@@ -258,46 +248,18 @@ export default function SadhanaPage() {
         })}
       </section>
 
-      {/* Secondary Sadhanas */}
-      <section className="space-y-3">
-        <h2
-          className="
-            font-display uppercase text-hero
-            text-2xl tracking-tight
-          "
-        >
-          More Sadhanas
-        </h2>
+      <section className="flex flex-col gap-3">
+        <h2 className={styles.listHeading}>More Sadhanas</h2>
 
-        <div className="border-t border-border">
+        <div className={`${styles.list}`}>
           {mini_sadhana_list.map((item) => (
             <Link
               key={item.id}
               href={item.endpoint}
-              className="
-                group flex min-h-12 items-center
-                justify-between gap-3
-                border-b border-border py-3 px-1
-
-                text-lg font-extrabold tracking-tight
-
-                transition-colors duration-150
-                hover:text-hero
-                active:bg-foreground
-                active:text-background
-              "
+              className={styles.listLink}
             >
               <span>{item.name}</span>
-
-              <ArrowRight
-                size={22}
-                strokeWidth={2.2}
-                className="
-                  shrink-0 transition-transform duration-300
-                  group-hover:translate-x-1
-                  group-active:translate-x-2
-                "
-              />
+              <ArrowRight size={21} strokeWidth={1.9} aria-hidden="true" />
             </Link>
           ))}
         </div>

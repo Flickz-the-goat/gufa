@@ -1,49 +1,52 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* Both darker GUFA themes retain compatibility with existing dark: utilities. */
+@custom-variant dark (&:where(
+  .dark:not([data-hero-theme="archive"]),
+  .dark:not([data-hero-theme="archive"]) *,
+  [data-hero-theme="himalayan"],
+  [data-hero-theme="himalayan"] *,
+  .astral:not([data-hero-theme="archive"]),
+  .astral:not([data-hero-theme="archive"]) *,
+  [data-hero-theme="astral"],
+  [data-hero-theme="astral"] *
+));
 
 @theme inline {
   /* Fonts */
-  --font-display: var(--font-anton), sans-serif;
-  --font-reading: "Lora", serif;
-  --font-scripture: "Noto Serif Devanagari", serif;
-
   --font-sans: var(--font-bricolage), sans-serif;
   --font-bricolage-grotesque: var(--font-bricolage);
   --font-display: var(--font-anton, Impact), sans-serif;
+  --font-reading: "Lora", serif;
+  --font-scripture: "Noto Serif Devanagari", serif;
 
   /* Semantic colors */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
-
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
-
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Gufa-specific colors */
+  /* GUFA-specific colors */
   --color-hero: var(--hero);
   --color-hero-foreground: var(--hero-foreground);
+  --color-hero-glass: var(--gufa-glass-bg);
+  --color-hero-glass-foreground: var(--gufa-glass-foreground);
+  --color-hero-glass-border: var(--gufa-glass-border);
 
   --color-ivory: #f3e9d7;
   --color-vermilion: #d52d08;
@@ -58,94 +61,291 @@
   --color-activity-3: var(--activity-3);
   --color-activity-4: var(--activity-4);
 
-  /* Radius */
+  /* Keep existing non-hero component radii. */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* Light theme — Ivory */
-:root,
-.light {
+:root {
   --radius: 0.625rem;
-
-  --background: #f3e9d7;
-  --foreground: #141210;
-
-  --primary: #141210;
-  --primary-foreground: #f3e9d7;
-
-  --secondary: #e8dbc5;
-  --secondary-foreground: #141210;
-
-  --muted: #e8dbc5;
-  --muted-foreground: #756657;
-
-  --accent: #ecd5bd;
-  --accent-foreground: #141210;
-
-  --card: #f8efdf;
-  --card-foreground: #141210;
-
-  --popover: #f8efdf;
-  --popover-foreground: #141210;
-
-  --destructive: #b91c1c;
-  --destructive-foreground: #fffaf1;
-
-  --border: #d4c2a8;
-  --input: #d4c2a8;
-  --ring: #d52d08;
-
-  --hero: #d52d08;
-  --hero-foreground: #fffaf1;
-
-  --activity-0: #e8dbc5;
-  --activity-1: #fbdc9c;
-  --activity-2: #f5b544;
-  --activity-3: #ed740c;
-  --activity-4: #d52d08;
+  --gufa-glass-radius: 0.375rem;
 }
 
-/* Dark theme — Vermilion */
-.dark {
-  --background: #c72b08;
-  --foreground: #fffaf1;
+/*
+ * Global theme: set data-hero-theme on html.
+ * When no attribute is set, legacy .light and .dark keep working.
+ */
 
-  --primary: #f3e9d7;
-  --primary-foreground: #141210;
+/* 03 — Ritual Archive (default / legacy light) */
+:root,
+.light:not([data-hero-theme]),
+[data-hero-theme="archive"] {
+  color-scheme: light;
 
-  --secondary: #a92406;
-  --secondary-foreground: #fffaf1;
+  --background: #f3e7ce;
+  --foreground: #34221a;
+  --primary: #70291f;
+  --primary-foreground: #fff3df;
+  --secondary: #e9d4b0;
+  --secondary-foreground: #34221a;
+  --muted: #eadbc0;
+  --muted-foreground: #725b49;
+  --accent: #e4c399;
+  --accent-foreground: #49291e;
+  --card: #f8ead3;
+  --card-foreground: #34221a;
+  --popover: #f8ead3;
+  --popover-foreground: #34221a;
+  --destructive: #b12e23;
+  --destructive-foreground: #fff4e2;
+  --border: #cdb28a;
+  --input: #cdb28a;
+  --ring: #9a402a;
+  --hero: #70291f;
+  --hero-foreground: #fff3df;
 
-  --muted: #af2607;
-  --muted-foreground: #f5ddcc;
+  --activity-0: #e7d5b3;
+  --activity-1: #f2cb84;
+  --activity-2: #e5a24a;
+  --activity-3: #bb5e34;
+  --activity-4: #8f3028;
 
-  --accent: #a92406;
-  --accent-foreground: #fffaf1;
+  --gufa-glass-bg: rgb(251 235 205 / 90%);
+  --gufa-glass-foreground: #34221a;
+  --gufa-glass-border: rgb(112 41 31 / 34%);
 
-  --card: #af2607;
-  --card-foreground: #fffaf1;
+  --gufa-art-himalayan: none;
+  --gufa-art-astral: none;
+  --gufa-art-archive: inline;
 
-  --popover: #af2607;
-  --popover-foreground: #fffaf1;
+  --gufa-hero-base: #f2deba;
+  --gufa-hero-title: #70291f;
+  --gufa-hero-title-sweep: #b34d33;
+  --gufa-hero-sky:
+    radial-gradient(ellipse at 55% 73%, #f9d99b 0%, transparent 63%),
+    linear-gradient(155deg, #fcf0d3 0%, #f2dfba 55%, #d9aa78 100%);
+  --gufa-hero-grain-opacity: 0.27;
 
-  --destructive: #141210;
-  --destructive-foreground: #fffaf1;
+  --geometry-ink: #743722;
+  --mountain-sun: #d99a32;
+  --mountain-sun-top: var(--mountain-sun);
+  --mountain-sun-mid: var(--mountain-sun);
+  --mountain-sun-bottom: var(--mountain-sun);
+  --mountain-distant: #bb7153;
+  --mountain-distant-snow: #f2d1aa;
+  --mountain-rock: #8f3028;
+  --mountain-rock-light: #a44935;
+  --mountain-snow: #f7dbb2;
+  --mountain-shadow-snow: #d28b70;
+  --mountain-midground: #91412f;
+  --mountain-midground-highlight: #bd7650;
+  --mountain-foreground: #a94a30;
+  --mountain-foreground-light: #d16a43;
+  --mountain-near: #6c2f26;
+}
 
-  --border: #e17c60;
-  --input: #e17c60;
-  --ring: #f3e9d7;
+/* 01 — Himalayan Modernism (legacy dark) */
+.dark:not([data-hero-theme]),
+[data-hero-theme="himalayan"] {
+  color-scheme: dark;
 
-  --hero: #f3e9d7;
-  --hero-foreground: #141210;
+  --background: #a92c1a;
+  --foreground: #fff3df;
+  --primary: #f7e8ca;
+  --primary-foreground: #281c16;
+  --secondary: #862718;
+  --secondary-foreground: #fff3df;
+  --muted: #933020;
+  --muted-foreground: #f1d4b9;
+  --accent: #81261b;
+  --accent-foreground: #fff3df;
+  --card: #91291b;
+  --card-foreground: #fff3df;
+  --popover: #87291b;
+  --popover-foreground: #fff3df;
+  --destructive: #641d1d;
+  --destructive-foreground: #fff3df;
+  --border: #d69174;
+  --input: #d69174;
+  --ring: #f5b83e;
+  --hero: #f7e8ca;
+  --hero-foreground: #281c16;
 
-  --activity-0: #a92406;
-  --activity-1: #e17c60;
-  --activity-2: #ef9f27;
-  --activity-3: #f5c66a;
-  --activity-4: #f3e9d7;
+  --activity-0: #862718;
+  --activity-1: #c66e44;
+  --activity-2: #e59b42;
+  --activity-3: #f5bd64;
+  --activity-4: #f7e8ca;
+
+  --gufa-glass-bg: rgb(248 227 195 / 91%);
+  --gufa-glass-foreground: #30201a;
+  --gufa-glass-border: rgb(255 237 204 / 75%);
+
+  --gufa-art-himalayan: inline;
+  --gufa-art-astral: none;
+  --gufa-art-archive: none;
+
+  --gufa-hero-base: #b82b16;
+  --gufa-hero-title: #f7e8ca;
+  --gufa-hero-title-sweep: #ffd38d;
+  --gufa-hero-sky:
+    radial-gradient(
+      ellipse at 52% 78%,
+      #ffae55 0%,
+      #f56425 32%,
+      transparent 68%
+    ),
+    linear-gradient(166deg, #8e2118 0%, #ba2d17 38%, #e44e20 72%, #963018 100%);
+  --gufa-hero-grain-opacity: 0.27;
+
+  --geometry-ink: #f5e4c4;
+  --mountain-sun: #f5b83e;
+  --mountain-sun-top: var(--mountain-sun);
+  --mountain-sun-mid: var(--mountain-sun);
+  --mountain-sun-bottom: var(--mountain-sun);
+  --mountain-distant: #b74e35;
+  --mountain-distant-snow: #e3c8a5;
+  --mountain-rock: #232322;
+  --mountain-rock-light: #464039;
+  --mountain-snow: #f5e4c4;
+  --mountain-shadow-snow: #bea88e;
+  --mountain-midground: #292726;
+  --mountain-midground-highlight: #75604f;
+  --mountain-foreground: #b73522;
+  --mountain-foreground-light: #e55e32;
+  --mountain-near: #201d1c;
+}
+
+/* 02 — Indigo Astral */
+.astral:not([data-hero-theme]),
+[data-hero-theme="astral"] {
+  color-scheme: dark;
+
+  --background: #17172f;
+  --foreground: #f7e9d4;
+  --primary: #f4a76c;
+  --primary-foreground: #29213d;
+  --secondary: #2d2a4e;
+  --secondary-foreground: #f7e9d4;
+  --muted: #33305a;
+  --muted-foreground: #c6bbd6;
+  --accent: #514170;
+  --accent-foreground: #fff1da;
+  --card: #292746;
+  --card-foreground: #f7e9d4;
+  --popover: #25243e;
+  --popover-foreground: #f7e9d4;
+  --destructive: #a63d4b;
+  --destructive-foreground: #fff3e7;
+  --border: #5e557d;
+  --input: #5e557d;
+  --ring: #f4a76c;
+  --hero: #f7e9d4;
+  --hero-foreground: #25213b;
+
+  --activity-0: #302c51;
+  --activity-1: #514170;
+  --activity-2: #91618e;
+  --activity-3: #df827a;
+  --activity-4: #f4b374;
+
+  --gufa-glass-bg: rgb(36 33 66 / 84%);
+  --gufa-glass-foreground: #fff0dc;
+  --gufa-glass-border: rgb(200 181 222 / 50%);
+
+  --gufa-art-himalayan: none;
+  --gufa-art-astral: inline;
+  --gufa-art-archive: none;
+
+  --gufa-hero-base: #17172f;
+  --gufa-hero-title: #f7e9d4;
+  --gufa-hero-title-sweep: #f4a76c;
+  --gufa-hero-sky:
+    radial-gradient(
+      ellipse at 52% 75%,
+      #ffcc69 0%,
+      #ef7858 19%,
+      #a45791 37%,
+      #352956 60%,
+      transparent 85%
+    ),
+    linear-gradient(165deg, #15182e 0%, #262344 48%, #17172f 100%);
+  --gufa-hero-grain-opacity: 0.24;
+
+  --geometry-ink: #ffe3b0;
+  --mountain-sun: #ff6232;
+  --mountain-sun-top: #d60027;
+  --mountain-sun-mid: #ff4c26;
+  --mountain-sun-bottom: #ffd43f;
+  --mountain-distant: #554a90;
+  --mountain-distant-snow: #bcadd6;
+  --mountain-rock: #3d3b71;
+  --mountain-rock-light: #655995;
+  --mountain-snow: #f1d6d3;
+  --mountain-shadow-snow: #aea4da;
+  --mountain-midground: #27254c;
+  --mountain-midground-highlight: #514982;
+  --mountain-foreground: #24254d;
+  --mountain-foreground-light: #3d3b75;
+  --mountain-near: #14152e;
+}
+
+/* Scene surface: the only place that receives the sky gradient and grain. */
+.hero-sky {
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--gufa-hero-base);
+  background-image: var(--gufa-hero-sky);
+  background-repeat: no-repeat;
+}
+
+/*
+ * Static, seamless noise texture over the scene.
+ * No external image request and no animated filter.
+ */
+.hero-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='grain' color-interpolation-filters='sRGB' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='.2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 0 1'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.65' intercept='-.325'/%3E%3CfeFuncG type='linear' slope='1.65' intercept='-.325'/%3E%3CfeFuncB type='linear' slope='1.65' intercept='-.325'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23grain)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  mix-blend-mode: soft-light;
+  opacity: var(--gufa-hero-grain-opacity);
+}
+
+/* Optional grain-free mode for users requesting higher contrast. */
+@media (prefers-contrast: more) {
+  .hero-sky::after {
+    display: none;
+  }
+}
+
+/* Phase 4 — reusable sharp glass surface for cards above the scenery. */
+.gufa-glass {
+  background-color: var(--gufa-glass-bg);
+  color: var(--gufa-glass-foreground);
+  border: 1px solid var(--gufa-glass-border);
+  border-radius: var(--gufa-glass-radius);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Keep existing DayView and Calendar text legible on the lighter glass. */
+.gufa-glass-panel {
+  --foreground: var(--gufa-glass-foreground);
+  --card-foreground: var(--gufa-glass-foreground);
+  --muted-foreground: color-mix(
+    in srgb,
+    var(--gufa-glass-foreground) 75%,
+    transparent
+  );
+  --hero: var(--gufa-glass-foreground);
+  --border: var(--gufa-glass-border);
 }
 
 @layer base {

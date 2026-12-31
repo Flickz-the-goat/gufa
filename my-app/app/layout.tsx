@@ -45,10 +45,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${bricolage.variable} ${anton.variable} antialiased`}
     >
-      <body className="min-h-dvh bg-background text-foreground font-sans">
+      <body className="min-h-dvh bg-background font-sans">
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
+          themes={["light", "dark", "astral"]}
+          defaultTheme="astral"
           enableSystem={false}
           disableTransitionOnChange
         >
@@ -59,7 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   <Suspense fallback={<div className="h-[68px]" />}>
                     <Navbar />
                   </Suspense>
-                  <main className="flex-1 px-5 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))]">
+                  <main className="flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))]">
                     {children}
                   </main>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   motion,
   animate,
@@ -9,35 +9,15 @@ import {
   useReducedMotion,
   AnimatePresence,
   LayoutGroup,
-  type Variants,
 } from "framer-motion";
 
 import { useLogs } from "@/lib/log_context";
-import Fire from "./Fire";
 import { CtaCard } from "@/components/CtaCard";
 import LogModal from "./LogModal";
 import { todo_list } from "@/lists/todo_list";
-import { getHinduTithi, TithiType } from "@/lib/tithi";
-
-const sweepStart = "polygon(105% 0%, 143% 0%, 223% 100%, 185% 100%)";
-
-const sweepEnd = "polygon(-123% 0%, -85% 0%, -5% 100%, -43% 100%)";
-
-const sweepVariants: Variants = {
-  hidden: {
-    clipPath: sweepStart,
-    transition: { duration: 0 },
-  },
-
-  visible: (delay: number) => ({
-    clipPath: [sweepStart, sweepEnd],
-    transition: {
-      duration: 1.5,
-      delay,
-      ease: [0.4, 0, 0.2, 1],
-    },
-  }),
-};
+import { getHinduTithi, type TithiType } from "@/lib/tithi";
+import { titleIntro } from "./HomeIntro";
+import TapasyaWordmark from "./TapasyaWordmark";
 
 export default function BigCard() {
   const { average_score, loading, error } = useLogs();
@@ -52,31 +32,28 @@ export default function BigCard() {
     ? Math.min(100, Math.max(0, average_score))
     : 0;
 
-  // Shared animated score
+  // Shared animation for the score and progress bar.
   const animatedScore = useMotionValue(0);
-
   const displayScore = useTransform(
     animatedScore,
     (value) => `${Math.round(value)}%`,
   );
-
   const progressWidth = useTransform(animatedScore, (value) => `${value}%`);
 
-  useEffect(() => {
-    setTithi(getHinduTithi());
-  }, []);
   const loadingScore = useMotionValue(0);
-
   const displayLoadingScore = useTransform(
     loadingScore,
     (value) => `${Math.round(value)}%`,
   );
 
   useEffect(() => {
+    setTithi(getHinduTithi());
+  }, []);
+
+  useEffect(() => {
     if (!loading || reduceMotion || error) return;
 
     loadingScore.set(0);
-
     const animation = animate(loadingScore, 100, {
       duration: 0.8,
       ease: "linear",
@@ -105,77 +82,51 @@ export default function BigCard() {
 
   return (
     <LayoutGroup id="tapasya">
-      <section className="@container flex flex-col gap-6">
-        {/* Hero */}
-        <div className="relative isolate overflow-hidden pt-2 pb-16">
+      <section className="@container flex flex-col gap-4">
+        {/*
+          The fixed scenery lives in HomeScenery.
+          This transparent header creates the initial open space
+          around the summit and scrolls normally with the page.
+        */}
+        <header className="relative min-h-[53svh] overflow-hidden pt-3">
           <motion.h1
+            data-layer="tapasya-title"
             aria-label="Tapasya"
             className="
-            relative font-display text-hero
-            text-[clamp(6rem,40cqw,12rem)]
-            leading-[0.9] tracking-tight
-            origin-top scale-y-[1.5] mb-[0.36em]
-            font-extrabold
-          "
-            initial="hidden"
-            animate="hidden"
-            whileInView={reduceMotion ? undefined : "visible"}
-            viewport={{ once: false, amount: 0.3 }}
+              relative mx-auto w-full origin-top
+              text-[color:var(--gufa-hero-title)]
+            "
+            variants={titleIntro}
           >
-            {/* Original text */}
-            <span className="block">TAPAS</span>
-            <span className="block">YA</span>
-
-            {!reduceMotion &&
-              [1.5, 2.1].map((delay, index) => (
-                <motion.span
-                  key={index}
-                  aria-hidden="true"
-                  custom={delay}
-                  variants={sweepVariants}
-                  className="
-                  pointer-events-none absolute inset-0
-                  text-primary dark:text-charcoal
-                  select-none
-                "
-                >
-                  <span className="block">TAPAS</span>
-                  <span className="block">YA</span>
-                </motion.span>
-              ))}
+            <TapasyaWordmark />
           </motion.h1>
-          {/* Mountain artwork */}
-          <div className="pointer-events-none absolute bottom-0 right-0 z-10 w-[90%]">
-            <Fire score={loading ? 100 : progress} />
-          </div>
-        </div>
-        {/* Progress and action */}
-        <div className="grid grid-cols-[1.5fr_1fr] items-end gap-4">
-          <div className="flex flex-col gap-1">
-            {/* Tithi */}
-            <span
-              className={`text-sm font-extrabold ${
-                tithi?.tithiName === "Saptami" ||
-                tithi?.tithiName === "Chaturdashi"
-                  ? "text-foreground"
-                  : "text-foreground"
-              }`}
-            >
+        </header>
+
+        {/* The first functional card; scrolls over the stationary mountains. */}
+        <div
+          data-layer="tapasya-card"
+          className="
+            gufa-glass grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]
+            items-center gap-3 p-4 sm:gap-5 sm:p-5
+          "
+        >
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="text-sm font-bold leading-tight">
               {tithi?.fullName}
             </span>
 
-            {/* Animated score */}
-            <div className="text-6xl font-extrabold leading-none tracking-tighter tabular-nums">
+            <div
+              className="
+              font-extrabold leading-none tracking-tighter tabular-nums
+              text-[clamp(2.45rem,11cqw,4rem)]
+            "
+            >
               {error ? (
-                <span className="text-muted-foreground">—%</span>
+                <span className="opacity-60">—%</span>
               ) : loading ? (
                 <span role="status">
                   <span className="sr-only">Loading score</span>
-
-                  <motion.span
-                    aria-hidden="true"
-                    className="text-muted-foreground"
-                  >
+                  <motion.span aria-hidden="true" className="opacity-60">
                     {reduceMotion ? "—%" : displayLoadingScore}
                   </motion.span>
                 </span>
@@ -184,7 +135,10 @@ export default function BigCard() {
               )}
             </div>
 
-            {/* Animated progress bar */}
+            <span className="text-sm font-medium opacity-80">
+              Tapasya score
+            </span>
+
             <div
               role="progressbar"
               aria-label="Tapasya progress"
@@ -192,17 +146,20 @@ export default function BigCard() {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-busy={loading}
-              className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-secondary"
+              className="relative mt-2 h-1.5 w-full overflow-hidden rounded-full"
             >
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-current opacity-15"
+              />
               <motion.div
                 style={{ width: progressWidth }}
-                className="h-full rounded-full bg-hero dark:bg-charcoal"
+                className="relative h-full rounded-full bg-current"
               />
             </div>
           </div>
 
-          {/* CTA */}
-          <div className="flex h-full items-center">
+          <div className="flex min-w-0 items-center self-stretch">
             <CtaCard
               layoutId="feed-the-fire"
               onClick={() => setShowLog(true)}
@@ -213,7 +170,7 @@ export default function BigCard() {
         </div>
       </section>
 
-      {/* Journal modal */}
+      {/* Existing modal and shared layout animation remain intact. */}
       <AnimatePresence>
         {showLog && (
           <LogModal

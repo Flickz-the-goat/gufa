@@ -94,7 +94,7 @@ export default function Navbar() {
   return (
     <>
       {/* Header */}
-      <nav className="border-b border-border sticky top-0 z-50 flex items-center justify-between bg-background px-5 py-4 text-foreground">
+      <nav className="border-border sticky top-0 z-50 flex items-center justify-between px-5 py-2 text-foreground">
         <Link
           href="/"
           onClick={closeMenu}

@@ -1,0 +1,397 @@
+/* Local book-cover palettes — no changes to globals.css. */
+.page {
+  /* Ritual Archive: parchment and oxblood bookcloth. */
+  --book-paper: #f4e4c5;
+  --book-paper-sky:
+    radial-gradient(ellipse at 85% 68%, #f1ca87 0%, transparent 66%),
+    linear-gradient(155deg, #fff0d4, #e9c89e);
+  --book-paper-ink: #70291f;
+  --book-paper-number: #a13b25;
+  --book-paper-art: #9b5b32;
+
+  --book-cloth: #70291f;
+  --book-cloth-sky:
+    radial-gradient(ellipse at 90% 78%, #ab5232 0%, transparent 65%),
+    linear-gradient(155deg, #5b201c, #863324);
+  --book-cloth-ink: #fff0d5;
+  --book-cloth-number: #f9d18e;
+  --book-cloth-art: #f3d4ac;
+}
+
+:global(.dark:not([data-hero-theme])) .page,
+:global([data-hero-theme="himalayan"]) .page {
+  --book-paper: #f4e2c4;
+  --book-paper-sky:
+    radial-gradient(ellipse at 88% 72%, #f5be68 0%, transparent 63%),
+    linear-gradient(150deg, #fff0d6, #e7c7a2);
+  --book-paper-ink: #281c16;
+  --book-paper-number: #b82b16;
+  --book-paper-art: #a63b22;
+
+  --book-cloth: #232322;
+  --book-cloth-sky:
+    radial-gradient(ellipse at 92% 78%, #81341e 0%, transparent 65%),
+    linear-gradient(155deg, #292623, #181514);
+  --book-cloth-ink: #f7e8ca;
+  --book-cloth-number: #f5c66a;
+  --book-cloth-art: #f5e4c4;
+}
+
+:global(.astral:not([data-hero-theme])) .page,
+:global([data-hero-theme="astral"]) .page {
+  --book-paper: #f7c58c;
+  --book-paper-sky:
+    radial-gradient(ellipse at 90% 72%, #f4a46b 0%, transparent 65%),
+    linear-gradient(150deg, #ffe9bd, #eaa07f);
+  --book-paper-ink: #30213d;
+  --book-paper-number: #54325c;
+  --book-paper-art: #54325c;
+
+  --book-cloth: #282446;
+  --book-cloth-sky:
+    radial-gradient(
+      ellipse at 90% 78%,
+      #805078 0%,
+      #4a355f 30%,
+      transparent 70%
+    ),
+    linear-gradient(155deg, #30294e, #1b192f);
+  --book-cloth-ink: #fff0dc;
+  --book-cloth-number: #f4a76c;
+  --book-cloth-art: #ffe3b0;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2rem;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.heading,
+.volumeName,
+.volumeNumber,
+.bookTitle,
+.pageLabel {
+  font-family: var(--font-anton, Impact), sans-serif;
+  font-weight: 400;
+}
+
+.heading {
+  margin: 0;
+  color: var(--gufa-hero-title, var(--hero));
+  font-size: clamp(3rem, 18.5cqw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.intro {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Flat search field: no floating glass container. */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 3rem;
+  padding-inline: 0.65rem;
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--gufa-glass-radius, 0.375rem);
+  transition: border-color 160ms ease;
+}
+
+.search:focus-within {
+  border-color: var(--foreground);
+  outline: 1px solid var(--foreground);
+}
+
+.search > svg,
+.clearSearch {
+  flex-shrink: 0;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.searchInput::placeholder {
+  color: var(--muted-foreground);
+}
+
+.searchInput::-webkit-search-cancel-button {
+  display: none;
+}
+
+.clearSearch {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  cursor: pointer;
+}
+
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.paper {
+  --gufa-hero-base: var(--book-paper);
+  --gufa-hero-sky: var(--book-paper-sky);
+  --cover-ink: var(--book-paper-ink);
+  --cover-number: var(--book-paper-number);
+  --cover-art: var(--book-paper-art);
+}
+
+.ink {
+  --gufa-hero-base: var(--book-cloth);
+  --gufa-hero-sky: var(--book-cloth-sky);
+  --cover-ink: var(--book-cloth-ink);
+  --cover-number: var(--book-cloth-number);
+  --cover-art: var(--book-cloth-art);
+}
+
+/* The global hero-sky class adds the gradient and static grain. */
+.cover {
+  --gufa-hero-grain-opacity: 0.19;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-width: 0;
+  min-height: 13rem;
+  aspect-ratio: 4 / 5;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.8rem 0.8rem 0.65rem 1.2rem;
+  color: var(--cover-ink);
+  border: 1px solid color-mix(in srgb, var(--cover-ink) 36%, transparent);
+  border-radius: 2px var(--gufa-glass-radius, 0.375rem)
+    var(--gufa-glass-radius, 0.375rem) 2px;
+  overflow: hidden;
+  transition: transform 180ms cubic-bezier(0.2, 0.75, 0.3, 1);
+}
+
+/* A simple printed binding, not a 3D book effect. */
+.cover::before {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 0.48rem;
+  content: "";
+  background: color-mix(in srgb, var(--cover-ink) 10%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--cover-ink) 35%, transparent);
+  pointer-events: none;
+}
+
+.coverArt {
+  position: absolute;
+  right: -14%;
+  bottom: 1.6rem;
+  width: 90%;
+  max-width: 12rem;
+  height: auto;
+  color: var(--cover-art);
+  opacity: 0.26;
+  pointer-events: none;
+}
+
+.bauhaus {
+  display: var(--gufa-art-himalayan, none);
+}
+.lotus {
+  display: var(--gufa-art-astral, none);
+}
+.archive {
+  display: var(--gufa-art-archive, inline);
+}
+
+.collection,
+.coverContent,
+.coverFooter {
+  position: relative;
+  z-index: 1;
+}
+
+.collection {
+  margin: 0;
+  color: inherit;
+  font-size: 0.76rem;
+  font-weight: 750;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.coverContent {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.volumeName,
+.bookTitle {
+  margin: 0;
+  text-transform: uppercase;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.volumeName {
+  font-size: clamp(1rem, 15cqw, 2.1rem);
+}
+
+.bookTitle {
+  font-size: clamp(1.2rem, 18cqw, 2.65rem);
+}
+
+.volumeNumber {
+  display: block;
+  color: var(--cover-number);
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+  font-variant-numeric: lining-nums tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.coverFooter {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-top: 0.4rem;
+  padding-right: 0.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--cover-ink) 28%, transparent);
+}
+
+.coverFooter svg {
+  transition: transform 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cover:hover {
+    transform: translateY(-2px);
+  }
+
+  .cover:hover .coverFooter svg {
+    transform: translateX(3px);
+  }
+}
+
+.cover:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.status {
+  padding-block: 3rem;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.error {
+  color: var(--foreground);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.pageLabel {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.pageLabel span {
+  color: var(--muted-foreground);
+  font-size: 1rem;
+}
+
+.pageControls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.pagePrevious,
+.pageNext {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--gufa-glass-radius, 0.375rem);
+  cursor: pointer;
+}
+
+.pagePrevious {
+  color: var(--foreground);
+}
+
+.pageNext {
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.pageControls button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.backLink:focus-visible,
+.cover:focus-visible,
+.clearSearch:focus-visible,
+.pageControls button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover,
+  .coverFooter svg,
+  .search {
+    transition: none;
+  }
+
+  .cover:hover,
+  .cover:active,
+  .cover:hover .coverFooter svg {
+    transform: none;
+  }
+}

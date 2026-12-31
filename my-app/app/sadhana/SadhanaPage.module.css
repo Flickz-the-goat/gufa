@@ -1,0 +1,255 @@
+/* Local poster palettes. Existing GUFA global tokens stay untouched. */
+.page {
+  /* Ritual Archive — sandstone, terracotta and oxblood. */
+  --practice-paper-base: #f6e6c7;
+  --practice-paper-gradient:
+    radial-gradient(ellipse at 55% 70%, #f5d28d 0%, transparent 66%),
+    linear-gradient(155deg, #fff0d4, #e6c39e);
+  --practice-paper-ink: #70291f;
+  --practice-paper-symbol: #8d3425;
+  --practice-paper-sun: #dca241;
+
+  --practice-ink-base: #70291f;
+  --practice-ink-gradient:
+    radial-gradient(ellipse at 50% 74%, #b75b36 0%, transparent 65%),
+    linear-gradient(155deg, #5b201c, #863324);
+  --practice-ink-text: #fff0d5;
+  --practice-ink-symbol: #f7dfb6;
+  --practice-ink-sun: #df9e42;
+}
+
+/* Legacy next-themes class and explicit hero theme both supported. */
+:global(.dark:not([data-hero-theme])) .page,
+:global([data-hero-theme="himalayan"]) .page {
+  --practice-paper-base: #f4e2c4;
+  --practice-paper-gradient:
+    radial-gradient(ellipse at 55% 72%, #f7c777 0%, transparent 65%),
+    linear-gradient(150deg, #fff0d6, #e7c7a2);
+  --practice-paper-ink: #281c16;
+  --practice-paper-symbol: #b32d1a;
+  --practice-paper-sun: #efa829;
+
+  --practice-ink-base: #232322;
+  --practice-ink-gradient:
+    radial-gradient(ellipse at 58% 80%, #89331f 0%, transparent 62%),
+    linear-gradient(155deg, #282523, #161413);
+  --practice-ink-text: #f7e8ca;
+  --practice-ink-symbol: #f5e4c4;
+  --practice-ink-sun: #e76b2c;
+}
+
+:global(.astral:not([data-hero-theme])) .page,
+:global([data-hero-theme="astral"]) .page {
+  --practice-paper-base: #f7c58c;
+  --practice-paper-gradient:
+    radial-gradient(ellipse at 58% 75%, #f4a46b 0%, transparent 64%),
+    linear-gradient(150deg, #ffe9bd, #eaa07f);
+  --practice-paper-ink: #30213d;
+  --practice-paper-symbol: #54325c;
+  --practice-paper-sun: #e87c39;
+
+  --practice-ink-base: #282446;
+  --practice-ink-gradient:
+    radial-gradient(
+      ellipse at 50% 72%,
+      #8b527b 0%,
+      #4e3566 32%,
+      transparent 70%
+    ),
+    linear-gradient(155deg, #292746, #19182e);
+  --practice-ink-text: #fff0dc;
+  --practice-ink-symbol: #ffe3b0;
+  --practice-ink-sun: #f4a76c;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.9rem;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2rem;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 650;
+  transition: opacity 160ms ease;
+}
+
+.backLink:hover {
+  opacity: 0.75;
+}
+
+.heading {
+  margin: 0;
+  color: var(--gufa-hero-title, var(--hero));
+  font-family: var(--font-anton, Impact), sans-serif;
+  font-size: clamp(3rem, 18.5cqw, 6rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.paper {
+  --gufa-hero-base: var(--practice-paper-base);
+  --gufa-hero-sky: var(--practice-paper-gradient);
+  --poster-ink: var(--practice-paper-ink);
+  --poster-symbol: var(--practice-paper-symbol);
+  --poster-sun: var(--practice-paper-sun);
+}
+
+.ink {
+  --gufa-hero-base: var(--practice-ink-base);
+  --gufa-hero-sky: var(--practice-ink-gradient);
+  --poster-ink: var(--practice-ink-text);
+  --poster-symbol: var(--practice-ink-symbol);
+  --poster-sun: var(--practice-ink-sun);
+}
+
+/* Reuse the global hero-sky gradient and monochrome grain. */
+.poster {
+  --gufa-hero-grain-opacity: 0.21;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 14.5rem;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid color-mix(in srgb, var(--poster-ink) 35%, transparent);
+  border-radius: var(--gufa-glass-radius, 0.375rem);
+  padding: 0.8rem;
+  color: var(--poster-ink);
+}
+
+.posterTitle {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  margin: 0;
+  font-family: var(--font-anton, Impact), sans-serif;
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.posterTitle > span {
+  display: block;
+}
+
+.artwork {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 4rem;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding-block: 0.35rem;
+}
+
+.symbol {
+  display: block;
+  width: 100%;
+  max-width: 11rem;
+  max-height: 100%;
+  overflow: visible;
+}
+
+.posterFooter {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-shrink: 0;
+  border-top: 1px solid color-mix(in srgb, var(--poster-ink) 35%, transparent);
+  padding-top: 0.45rem;
+  padding-right: 0.45rem;
+}
+
+.listHeading {
+  margin: 0;
+  color: var(--gufa-hero-title, var(--hero));
+  font-family: var(--font-anton, Impact), sans-serif;
+  font-size: clamp(1.5rem, 6.8cqw, 2rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+
+.list {
+  overflow: hidden;
+}
+
+.listLink {
+  display: flex;
+  min-height: 3.4rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 0.95rem;
+  font-size: 1.0625rem;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  transition: background-color 180ms ease;
+}
+
+.listLink + .listLink {
+  border-top: 1px solid var(--gufa-glass-border);
+}
+
+.listLink > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.listLink > svg {
+  flex-shrink: 0;
+  transition: transform 180ms ease;
+}
+
+.listLink:hover,
+.listLink:active {
+  background-color: color-mix(
+    in srgb,
+    var(--gufa-glass-foreground) 9%,
+    transparent
+  );
+}
+
+.listLink:hover > svg {
+  transform: translateX(3px);
+}
+
+.backLink:focus-visible,
+.poster:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.listLink:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backLink,
+  .listLink,
+  .listLink > svg {
+    transition: none;
+  }
+
+  .listLink:hover > svg {
+    transform: none;
+  }
+}

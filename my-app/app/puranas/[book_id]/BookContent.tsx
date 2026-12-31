@@ -64,7 +64,7 @@ export default function BookContent() {
     <section>
       <Link
         href="/puranas"
-        className="flex w-fit items-center gap-2 my-4 text-sm font-medium text-primary transition-colors hover:text-white"
+        className="flex w-fit items-center gap-2 my-4 text-sm font-medium text-primary transition-colors hover:text-white px-3"
       >
         <ArrowLeft size={14} />
         Puranas

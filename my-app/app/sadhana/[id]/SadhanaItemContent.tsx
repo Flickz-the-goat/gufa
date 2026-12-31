@@ -48,7 +48,7 @@ export default function SadhanaContent() {
   const hasDescription = Boolean(step && (step.action || sadhana.desc));
 
   return (
-    <section className="@container mx-auto flex w-full max-w-xl flex-col gap-5 pt-4">
+    <section className="@container mx-auto flex w-full max-w-xl flex-col gap-5 pt-4 px-3">
       {/* Compact practice header */}
       <header className="flex min-h-11 items-center gap-3">
         <Link
@@ -190,7 +190,7 @@ export default function SadhanaContent() {
             {step.compass && (
               <div
                 className={
-                  "w-full border-y py-5 transition-colors duration-200 " +
+                  "w-full border-t py-5 transition-colors duration-200 " +
                   (bg ? "border-hero" : "border-border")
                 }
               >

@@ -105,7 +105,7 @@ export default function Page() {
   const nextPage = Number(page_id) + 1;
 
   return (
-    <section className="bg-background text-foreground">
+    <section className="px-3 bg-background text-foreground">
       {/* Scripture */}
       <article className="space-y-8 pb-20 pt-4">
         {page.content.map((entry) => {

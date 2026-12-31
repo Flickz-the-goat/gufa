@@ -1,0 +1,128 @@
+/*
+ * GUFA — Indian Neo-Modernism
+ * Import this stylesheet once from globals.css.
+ * Set data-hero-theme="himalayan" | "astral" | "archive"
+ * on the hero, or eventually on an ancestor of the whole homepage.
+ */
+
+/* 01 — Himalayan Modernism (default) */
+:root,
+[data-hero-theme="himalayan"] {
+  --gufa-hero-base: #b82b16;
+  --gufa-hero-title: #f7e8ca;
+  --gufa-hero-title-sweep: #ffd38d;
+  --gufa-hero-sky:
+    radial-gradient(
+      ellipse at 52% 78%,
+      #ffae55 0%,
+      #f56425 32%,
+      transparent 68%
+    ),
+    linear-gradient(166deg, #8e2118 0%, #ba2d17 38%, #e44e20 72%, #963018 100%);
+  --gufa-hero-grain-opacity: 0.48;
+
+  --geometry-ink: #f5e4c4;
+  --mountain-sun: #f5b83e;
+  --mountain-distant: #b74e35;
+  --mountain-distant-snow: #e3c8a5;
+  --mountain-rock: #232322;
+  --mountain-rock-light: #464039;
+  --mountain-snow: #f5e4c4;
+  --mountain-shadow-snow: #bea88e;
+  --mountain-midground: #292726;
+  --mountain-midground-highlight: #75604f;
+  --mountain-foreground: #b73522;
+  --mountain-foreground-light: #e55e32;
+  --mountain-near: #201d1c;
+}
+
+/* 02 — Indigo Astral */
+[data-hero-theme="astral"] {
+  --gufa-hero-base: #17172f;
+  --gufa-hero-title: #f7e9d4;
+  --gufa-hero-title-sweep: #f4a76c;
+  --gufa-hero-sky:
+    radial-gradient(
+      ellipse at 52% 75%,
+      #ffcc69 0%,
+      #ef7858 19%,
+      #a45791 37%,
+      #352956 60%,
+      transparent 85%
+    ),
+    linear-gradient(165deg, #15182e 0%, #262344 48%, #17172f 100%);
+  --gufa-hero-grain-opacity: 0.42;
+
+  --geometry-ink: #ffe3b0;
+  --mountain-sun: #f69849;
+  --mountain-distant: #554a90;
+  --mountain-distant-snow: #bcadd6;
+  --mountain-rock: #3d3b71;
+  --mountain-rock-light: #655995;
+  --mountain-snow: #f1d6d3;
+  --mountain-shadow-snow: #aea4da;
+  --mountain-midground: #27254c;
+  --mountain-midground-highlight: #514982;
+  --mountain-foreground: #24254d;
+  --mountain-foreground-light: #3d3b75;
+  --mountain-near: #14152e;
+}
+
+/* 03 — Ritual Archive */
+[data-hero-theme="archive"] {
+  --gufa-hero-base: #f2deba;
+  --gufa-hero-title: #70291f;
+  --gufa-hero-title-sweep: #b34d33;
+  --gufa-hero-sky:
+    radial-gradient(ellipse at 55% 73%, #f9d99b 0%, transparent 63%),
+    linear-gradient(155deg, #fcf0d3 0%, #f2dfba 55%, #d9aa78 100%);
+  --gufa-hero-grain-opacity: 0.48;
+
+  --geometry-ink: #743722;
+  --mountain-sun: #d99a32;
+  --mountain-distant: #bb7153;
+  --mountain-distant-snow: #f2d1aa;
+  --mountain-rock: #8f3028;
+  --mountain-rock-light: #a44935;
+  --mountain-snow: #f7dbb2;
+  --mountain-shadow-snow: #d28b70;
+  --mountain-midground: #91412f;
+  --mountain-midground-highlight: #bd7650;
+  --mountain-foreground: #a94a30;
+  --mountain-foreground-light: #d16a43;
+  --mountain-near: #6c2f26;
+}
+
+/* Reusable scene surface. Existing site background tokens stay untouched. */
+.hero-sky {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--gufa-hero-base);
+  background-image: var(--gufa-hero-sky);
+  background-repeat: no-repeat;
+}
+
+/*
+ * Static, seamless noise texture over the scene.
+ * No external image request and no animated filter.
+ */
+.hero-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='grain' color-interpolation-filters='sRGB' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='.2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 0 1'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.65' intercept='-.325'/%3E%3CfeFuncG type='linear' slope='1.65' intercept='-.325'/%3E%3CfeFuncB type='linear' slope='1.65' intercept='-.325'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23grain)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  mix-blend-mode: soft-light;
+  opacity: var(--gufa-hero-grain-opacity);
+}
+
+/* Optional grain-free mode for users requesting higher contrast. */
+@media (prefers-contrast: more) {
+  .hero-sky::after {
+    display: none;
+  }
+}

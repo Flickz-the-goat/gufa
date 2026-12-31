@@ -15,7 +15,7 @@ export default function DayView() {
       : Droplets;
 
   return (
-    <details className="group border-y border-border">
+    <details className="group">
       <summary
         className="
           flex cursor-pointer list-none items-center

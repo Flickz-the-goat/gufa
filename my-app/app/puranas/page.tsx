@@ -13,29 +13,8 @@ import {
 
 import { apiUrl } from "@/lib/api-url";
 import type { ListType } from "@/components/List";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import styles from "./BooksPage.module.css";
 
-const bookEntrance: Variants = {
-  hidden: {
-    rotateY: 0,
-    transition: { duration: 0 },
-  },
-
-  visible: (delay: number) => ({
-    rotateY: [0, -25, 4, 0],
-
-    transition: {
-      delay,
-      duration: 0.75,
-      times: [0, 0.42, 0.82, 1],
-      ease: [
-        "easeOut", // Flap open
-        "easeIn", // Slam shut
-        "easeOut", // Small recoil
-      ],
-    },
-  }),
-};
 interface Book {
   id: number;
   name: string;
@@ -43,14 +22,14 @@ interface Book {
 
 const PAGE_SIZE = 6;
 
-// Extract the book collection and volume from its existing name
+// Preserve the existing collection / title / volume naming convention.
 function parseBookName(name: string) {
-  const parts = name.split("/").map((part) => part.trim());
-
+  const parts = name
+    .split("/")
+    .map((part) => part.trim())
+    .filter(Boolean);
   const collection = parts.length > 1 ? parts.slice(0, -1).join(" / ") : "";
-
-  const title = parts[parts.length - 1];
-
+  const title = parts[parts.length - 1] ?? name;
   const volume = title.match(/^(.+?)\s+(\d+)$/);
 
   return {
@@ -61,147 +40,86 @@ function parseBookName(name: string) {
   };
 }
 
-function BookCover({ book, index }: { book: ListType; index: number }) {
-  const reduceMotion = useReducedMotion();
+// Quiet, theme-specific linework, like a motif stamped into the cover.
+function CoverArtwork() {
+  return (
+    <svg
+      viewBox="0 0 160 160"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.25"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={styles.coverArt}
+    >
+      <g className={styles.bauhaus}>
+        <circle cx="80" cy="80" r="67" />
+        <circle cx="80" cy="80" r="43" />
+        <path d="M80 0V160 M0 80H160 M13 13H80V80H147V147H80" />
+        <path d="M13 147L147 13" strokeDasharray="3 5" />
+      </g>
+      <g className={styles.lotus}>
+        <circle cx="80" cy="80" r="70" />
+        <path d="M80 133C47 98 46 58 80 15C114 58 113 98 80 133Z" />
+        <path d="M80 133C35 119 16 78 23 43C64 45 92 85 80 133Z" />
+        <path d="M80 133C125 119 144 78 137 43C96 45 68 85 80 133Z" />
+        <path d="M80 133C44 145 14 125 5 90C40 81 68 97 80 133Z" />
+        <path d="M80 133C116 145 146 125 155 90C120 81 92 97 80 133Z" />
+        <path d="M80 15V145" strokeDasharray="3 4" />
+      </g>
+      <g className={styles.archive}>
+        <path d="M9 151V85C9 62 24 49 44 48C48 30 65 27 80 8C95 27 112 30 116 48C136 49 151 62 151 85V151Z" />
+        <path d="M17 143V86C17 66 30 57 51 55C55 40 66 36 80 20C94 36 105 40 109 55C130 57 143 66 143 86V143Z" />
+        <circle cx="80" cy="91" r="26" />
+        <path d="M80 53L118 91L80 129L42 91Z M42 91H118 M80 53V129" />
+        <path d="M9 151L17 143 M151 151L143 143" />
+      </g>
+    </svg>
+  );
+}
 
+function BookCover({ book, index }: { book: ListType; index: number }) {
   const { collection, title, volumeName, volumeNumber } = parseBookName(
     book.name,
   );
-
   const inverse = index % 4 === 1 || index % 4 === 2;
+  const volumeScale = Math.min(
+    58,
+    116 / Math.max(1, volumeNumber?.length ?? 1),
+  );
 
-  // Deterministic random-looking delay
-  const delay =
-    0.15 + (Math.abs(Math.sin((index + 1) * 91.73) * 10000) % 1) * 0.7;
   return (
-    <motion.div
-      className="min-w-0"
-      style={{
-        transformOrigin: "left center",
-        transformPerspective: 900,
-      }}
-      custom={delay}
-      variants={bookEntrance}
-      initial={reduceMotion ? false : "hidden"}
-      animate={reduceMotion ? { rotateY: 0 } : "hidden"}
-      whileInView={reduceMotion ? undefined : "visible"}
-      viewport={{ once: true, amount: 0.25 }}
+    <Link
+      href={book.endpoint}
+      aria-label={book.name}
+      className={`@container hero-sky ${styles.cover} ${
+        inverse ? styles.ink : styles.paper
+      }`}
     >
-      {/* Independent hover and press animation */}
-      <motion.div
-        className="h-full"
-        style={{
-          transformOrigin: "left center",
-          transformPerspective: 900,
-        }}
-        initial={false}
-        whileHover={
-          reduceMotion
-            ? undefined
-            : {
-                rotateY: -17,
-                y: -4,
-              }
-        }
-        whileTap={
-          reduceMotion
-            ? undefined
-            : {
-                rotateY: -28,
-                scale: 0.98,
-              }
-        }
-        transition={{
-          type: "spring",
-          stiffness: 350,
-          damping: 22,
-          mass: 0.8,
-        }}
-      >
-        <Link
-          href={book.endpoint}
-          aria-label={book.name}
-          className={`
-            @container group relative isolate
-            flex h-full min-h-48 flex-col justify-between
-            gap-4 overflow-hidden rounded-sm border
-            py-3 pl-6 pr-3
+      <CoverArtwork />
 
-            ${
-              inverse
-                ? "border-[#141210] bg-[#141210] text-[#F3E9D7]"
-                : "border-[#141210]/15 bg-[#F3E9D7] text-[#141210]"
-            }
-          `}
-        >
-          {/* Book spine */}
-          <div
-            aria-hidden="true"
-            className="
-              absolute inset-y-0 left-2 w-px
-              bg-current opacity-25
-            "
-          />
+      {collection && <p className={styles.collection}>{collection}</p>}
 
-          {/* Collection */}
-          {collection && (
-            <p className="text-xs font-bold leading-tight">{collection}</p>
-          )}
-
-          {/* Volume typography */}
-          {volumeNumber ? (
-            <div className="flex flex-col gap-1">
-              <h2
-                className="
-                  font-display uppercase
-                  text-[clamp(1.1rem,16cqw,2rem)]
-                  leading-none tracking-tight
-                "
-              >
-                {volumeName}
-              </h2>
-
-              <span
-                className={`
-                  font-display
-                  text-[clamp(3.5rem,48cqw,7rem)]
-                  leading-[0.85] tracking-tighter
-
-                  ${inverse ? "text-[#F3E9D7]" : "text-[#D52D08]"}
-                `}
-              >
-                {volumeNumber}
-              </span>
-            </div>
-          ) : (
-            <h2
-              className="
-                font-display uppercase
-                text-[clamp(1.5rem,18cqw,2.5rem)]
-                leading-none tracking-tight
-                [overflow-wrap:anywhere]
-              "
+      <div className={styles.coverContent}>
+        {volumeNumber ? (
+          <>
+            <h2 className={styles.volumeName}>{volumeName}</h2>
+            <span
+              className={styles.volumeNumber}
+              style={{ fontSize: `clamp(2.65rem, ${volumeScale}cqw, 6.8rem)` }}
             >
-              {title}
-            </h2>
-          )}
-
-          {/* Arrow */}
-          <div className="flex justify-end">
-            <ArrowRight
-              size={26}
-              strokeWidth={2.5}
-              className="
-                transition-transform duration-200
-                group-hover:translate-x-1
-              "
-            />
-          </div>
-        </Link>
-      </motion.div>
-    </motion.div>
+              {volumeNumber}
+            </span>
+          </>
+        ) : (
+          <h2 className={styles.bookTitle}>{title}</h2>
+        )}
+      </div>
+    </Link>
   );
 }
+
 export default function BooksPage() {
   const [books, setBooks] = useState<ListType[]>([]);
   const [loading, setLoading] = useState(true);
@@ -273,47 +191,22 @@ export default function BooksPage() {
   );
 
   return (
-    <section className="@container mx-auto flex w-full max-w-xl flex-col gap-5 py-4">
-      {/* Header */}
-      <header className="space-y-3">
-        <Link
-          href="/"
-          className="
-            flex w-fit items-center gap-2
-            text-sm font-semibold
-          "
-        >
-          <ArrowLeft size={18} />
+    <section
+      className={`@container mx-auto flex w-full max-w-lg flex-col gap-5 px-3 py-4 ${styles.page}`}
+    >
+      <header className={styles.header}>
+        <Link href="/" className={styles.backLink}>
+          <ArrowLeft size={17} strokeWidth={2} />
           Home
         </Link>
 
-        <h1
-          className="
-            font-display text-hero
-            text-[clamp(3rem,13cqw,6rem)]
-            leading-none tracking-tight
-          "
-        >
-          PURANAS
-        </h1>
+        <h1 className={styles.heading}>PURANAS</h1>
 
-        <p className="text-sm font-semibold leading-snug">
-          The Puranas are the source of knowledge.
-        </p>
+        <p className={styles.intro}>The Puranas are the source of knowledge.</p>
       </header>
 
-      {/* Search */}
-      <div
-        className="
-          flex items-center gap-3
-          rounded-sm border border-border
-          px-3 py-3.5
-
-          focus-within:border-foreground
-          transition-colors
-        "
-      >
-        <Search size={20} className="shrink-0" />
+      <div className={styles.search}>
+        <Search size={20} strokeWidth={1.8} aria-hidden="true" />
 
         <input
           type="search"
@@ -324,12 +217,7 @@ export default function BooksPage() {
             setQuery(event.target.value);
             setCurrentPage(1);
           }}
-          className="
-            min-w-0 w-full bg-transparent
-            text-sm font-semibold outline-none
-            placeholder:text-muted-foreground
-            [&::-webkit-search-cancel-button]:hidden
-          "
+          className={styles.searchInput}
         />
 
         {query && (
@@ -340,58 +228,49 @@ export default function BooksPage() {
               setQuery("");
               setCurrentPage(1);
             }}
+            className={styles.clearSearch}
           >
-            <X size={18} />
+            <X size={18} strokeWidth={1.8} />
           </button>
         )}
       </div>
 
-      {/* Catalog status and contents */}
       {loading ? (
-        <p className="py-12 text-center text-sm text-muted-foreground">
+        <p role="status" className={styles.status}>
           Loading scriptures...
         </p>
       ) : error ? (
-        <p className="py-12 text-center text-sm text-destructive">{error}</p>
+        <p role="alert" className={`${styles.status} ${styles.error}`}>
+          {error}
+        </p>
       ) : visibleBooks.length === 0 ? (
-        <p className="py-12 text-center text-sm text-muted-foreground">
+        <p role="status" className={styles.status}>
           No scriptures found.
         </p>
       ) : (
-        <section className="grid grid-cols-2 gap-2.5">
+        <section aria-label="Scriptures" className={styles.catalog}>
           {visibleBooks.map((book, index) => (
             <BookCover key={book.id} book={book} index={index} />
           ))}
         </section>
       )}
 
-      {/* Pagination */}
       {!loading && !error && totalPages > 1 && (
-        <div
-          className="
-            flex items-center justify-between
-            border-t border-border pt-4
-          "
-        >
-          <p className="text-sm font-bold tabular-nums">
+        <nav aria-label="Scripture pagination" className={styles.pagination}>
+          <p className={styles.pageLabel} aria-live="polite" aria-atomic="true">
             {activePage}
-            <span className="text-muted-foreground"> / {totalPages}</span>
+            <span> / {totalPages}</span>
           </p>
 
-          <div className="flex gap-2">
+          <div className={styles.pageControls}>
             <button
               type="button"
               disabled={activePage === 1}
               aria-label="Previous page"
-              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-              className="
-                grid size-11 place-items-center
-                rounded-sm border border-border
-                transition-transform active:scale-90
-                disabled:opacity-25
-              "
+              onClick={() => setCurrentPage(Math.max(1, activePage - 1))}
+              className={styles.pagePrevious}
             >
-              <ChevronLeft size={24} />
+              <ChevronLeft size={24} strokeWidth={1.9} />
             </button>
 
             <button
@@ -399,19 +278,14 @@ export default function BooksPage() {
               disabled={activePage === totalPages}
               aria-label="Next page"
               onClick={() =>
-                setCurrentPage((page) => Math.min(totalPages, page + 1))
+                setCurrentPage(Math.min(totalPages, activePage + 1))
               }
-              className="
-                grid size-11 place-items-center
-                rounded-sm bg-primary text-primary-foreground
-                transition-transform active:scale-90
-                disabled:opacity-25
-              "
+              className={styles.pageNext}
             >
-              <ChevronRight size={24} />
+              <ChevronRight size={24} strokeWidth={1.9} />
             </button>
           </div>
-        </div>
+        </nav>
       )}
     </section>
   );
