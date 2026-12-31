@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 import Timer from "@/components/Timer";
@@ -13,30 +13,13 @@ import YtPlayer from "@/components/YtPlayer";
 import { sadhana_details } from "@/lists/sadhana_list";
 import { mini_sadhana_details } from "@/lists/mini_sadhana_list";
 
-function getTitleLines(name: string, video: boolean) {
-  const words = name.trim().split(/\s+/);
-
-  if (video && words.length === 2) return words;
-
-  const lines: string[] = [];
-  for (const word of words) {
-    const last = lines[lines.length - 1];
-
-    if (last && (last + " " + word).length <= 16) {
-      lines[lines.length - 1] = last + " " + word;
-    } else {
-      lines.push(word);
-    }
-  }
-
-  return lines;
-}
-
 export default function SadhanaContent() {
   const { id } = useParams<{ id: string }>();
+
   const [currentStep, setCurrentStep] = useState(0);
   const [bg, setBg] = useState(false);
   const [descriptionOpen, setDescriptionOpen] = useState(false);
+
   const descriptionId = useId();
   const reduceMotion = useReducedMotion();
 
@@ -44,7 +27,7 @@ export default function SadhanaContent() {
 
   if (!sadhana) {
     return (
-      <div className="grid min-h-[60vh] place-items-center text-muted-foreground">
+      <div className="grid  place-items-center text-muted-foreground">
         Sadhana not found.
       </div>
     );
@@ -57,78 +40,34 @@ export default function SadhanaContent() {
   const changeStep = (direction: number) => {
     setBg(false);
     setDescriptionOpen(false);
-    setCurrentStep((prev) =>
-      Math.min(totalSteps, Math.max(0, prev + direction)),
+    setCurrentStep((previous) =>
+      Math.min(totalSteps, Math.max(0, previous + direction)),
     );
   };
 
-  const titleLines = step
-    ? getTitleLines(step.name, Boolean(step.yt_link))
-    : [];
-
-  const longestLine = Math.max(1, ...titleLines.map((line) => line.length));
-  const titleSize = Math.min(29, 185 / longestLine);
-
-  const hasText = Boolean(step?.mantra);
-  const hasAccessory = Boolean(step?.compass || step?.count != null);
-  const splitLayout = hasText && hasAccessory;
-
-  const stepHeading = (
-    <>
-      <span className="mb-2 flex w-full items-center justify-between gap-3 text-xs font-extrabold uppercase tracking-[0.18em]">
-        Step {currentStep + 1} of {totalSteps}
-        {step?.action && (
-          <ChevronDown
-            aria-hidden="true"
-            size={22}
-            className={
-              "shrink-0 transition-transform duration-200 motion-reduce:transition-none " +
-              (descriptionOpen ? "rotate-180" : "rotate-0")
-            }
-          />
-        )}
-      </span>
-
-      <span
-        className="block font-display uppercase leading-[0.9] tracking-tight text-hero"
-        style={{
-          fontSize: "clamp(1.25rem, " + titleSize + "cqw, 10rem)",
-          paddingBottom: titleLines.length * 0.27 + "em",
-        }}
-      >
-        <span className="block origin-top scale-y-[1.3] whitespace-pre-line [overflow-wrap:anywhere]">
-          {titleLines.join("\n")}
-        </span>
-      </span>
-    </>
-  );
+  const hasDescription = Boolean(step && (step.action || sadhana.desc));
 
   return (
-    <div className="@container mx-auto flex w-full max-w-xl flex-col gap-5 py-4">
-      {/* Header */}
-      <section className="space-y-2">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/sadhana"
-            className="flex shrink-0 items-center gap-2 text-sm font-bold"
-          >
-            <ArrowLeft size={18} />
-            Sadhana
-          </Link>
+    <section className="@container mx-auto flex w-full max-w-xl flex-col gap-5 pt-4">
+      {/* Compact practice header */}
+      <header className="flex min-h-11 items-center gap-3">
+        <Link
+          href="/sadhana"
+          aria-label="Back to Sadhanas"
+          className="flex min-h-11 shrink-0 items-center gap-2 text-sm font-bold"
+        >
+          <ArrowLeft size={20} />
+          Sadhana
+        </Link>
 
-          <span className="h-px flex-1 bg-foreground/40" />
-        </div>
+        <span aria-hidden="true" className="h-6 w-px shrink-0 bg-border" />
 
-        <h1 className="text-4xl font-extrabold leading-none tracking-tight">
+        <h1 className="min-w-0 flex-1 font-display text-[clamp(1rem,4.8cqw,1.75rem)] uppercase leading-tight tracking-tight text-hero [overflow-wrap:anywhere]">
           {sadhana.name}
         </h1>
+      </header>
 
-        {sadhana.desc && (
-          <p className="text-sm font-semibold leading-snug">{sadhana.desc}</p>
-        )}
-      </section>
-
-      {/* Segmented progress */}
+      {/* Square segmented progress */}
       <div
         role="progressbar"
         aria-label="Sadhana progress"
@@ -136,21 +75,21 @@ export default function SadhanaContent() {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuetext={currentStep + " of " + totalSteps + " steps completed"}
-        className="flex items-center gap-4"
+        className="flex items-center gap-3"
       >
-        <span className="shrink-0 text-lg font-extrabold tabular-nums">
+        <span className="shrink-0 font-display text-xl leading-none tabular-nums">
           {currentStep}/{totalSteps}
         </span>
 
-        <div aria-hidden="true" className="flex flex-1 items-center gap-1.5">
+        <div aria-hidden="true" className="flex flex-1 items-center gap-1">
           {Array.from({ length: Math.max(1, totalSteps) }, (_, index) => (
             <span
               key={index}
               className={
-                "h-2 flex-1 rounded-full transition-colors duration-300 " +
+                "h-2.5 min-w-0 flex-1 transition-colors duration-200 " +
                 (progress === 100 || index < currentStep
                   ? "bg-hero"
-                  : "bg-secondary")
+                  : "bg-foreground/20")
               }
             />
           ))}
@@ -159,145 +98,170 @@ export default function SadhanaContent() {
 
       {!step ? (
         /* Completion */
-        <section className="flex flex-col items-center gap-5 py-10 text-center">
-          <CheckCircle2 size={60} strokeWidth={1.5} className="text-hero" />
+        <section className="flex flex-col justify-center gap-4 py-4">
+          <div className="flex min-h-56 flex-col items-center justify-center gap-5 py-8 text-center text-hero">
+            <Check size={64} strokeWidth={2} />
 
-          <h2 className="font-display text-hero text-[clamp(3rem,16cqw,6rem)] uppercase leading-[0.95]">
-            Sadhana Complete
-          </h2>
-
-          <p className="text-sm text-muted-foreground">
-            You have completed all {totalSteps} steps.
-          </p>
+            <h2 className="font-display text-[clamp(2.5rem,13cqw,5rem)] uppercase leading-[0.95] tracking-tight">
+              Sadhana Complete
+            </h2>
+          </div>
 
           <Link
             href="/sadhana"
-            className="flex items-center justify-center gap-3 rounded-full bg-primary px-6 py-3 font-bold text-primary-foreground transition-transform active:scale-95"
+            className="flex min-h-14 items-center justify-center gap-3 rounded-sm bg-primary px-5 font-bold text-primary-foreground transition-transform active:scale-[0.97]"
           >
-            <ArrowLeft size={18} />
-            Return to Sadhana
+            <ArrowLeft size={22} />
+            Sadhana
           </Link>
         </section>
       ) : (
-        <section key={currentStep} className="flex min-w-0 flex-col gap-5">
-          {/* Oversized, expandable editorial step heading */}
-          <header>
-            <h2>
-              {step.action ? (
-                <button
-                  type="button"
-                  aria-expanded={descriptionOpen}
-                  aria-controls={descriptionId}
-                  onClick={() => setDescriptionOpen((previous) => !previous)}
-                  className="block w-full rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {stepHeading}
-                </button>
-              ) : (
-                stepHeading
-              )}
-            </h2>
-
-            <div id={descriptionId}>
-              <AnimatePresence initial={false}>
-                {descriptionOpen && step.action && (
-                  <motion.div
-                    initial={{ height: 0 }}
-                    animate={{ height: "auto" }}
-                    exit={{ height: 0 }}
-                    transition={{
-                      duration: reduceMotion ? 0 : 0.28,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className="overflow-hidden"
+        <>
+          <section key={currentStep} className="flex min-w-0 flex-col gap-4">
+            {/* Tap the step title to reveal instructions */}
+            <header>
+              <h2 className="font-display text-[clamp(2.5rem,13cqw,5rem)] uppercase leading-none tracking-tight text-hero">
+                {hasDescription ? (
+                  <button
+                    type="button"
+                    aria-label={
+                      step.name +
+                      (descriptionOpen
+                        ? ": hide instructions"
+                        : ": show instructions")
+                    }
+                    aria-expanded={descriptionOpen}
+                    aria-controls={descriptionId}
+                    onClick={() => setDescriptionOpen((previous) => !previous)}
+                    className="flex min-h-12 w-full items-center justify-between gap-3 text-left rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <p className="border-l-2 border-hero pl-4 py-2 whitespace-pre-line text-[clamp(1.125rem,5.6cqw,1.75rem)] font-bold leading-snug tracking-tight [overflow-wrap:anywhere]">
-                      {step.action}
-                    </p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </header>
+                    <span className="min-w-0 [overflow-wrap:anywhere]">
+                      {step.name}
+                    </span>
 
-          {/* Mantra + compass or repetitions */}
-          {(hasText || hasAccessory) && (
-            <div
-              className={
-                splitLayout
-                  ? "grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-3"
-                  : "flex flex-col gap-5"
-              }
-            >
-              {hasText && (
-                <div className="min-w-0 space-y-3">
-                  {step.mantra && (
-                    <p className="whitespace-pre-line text-[clamp(1.125rem,5.6cqw,1.75rem)] font-bold leading-[1.25] tracking-tight [overflow-wrap:anywhere]">
-                      {step.mantra}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {hasAccessory && (
-                <div className="flex min-w-0 flex-col items-center gap-4">
-                  {step.count != null && (
-                    <div className="flex flex-col items-center gap-2">
-                      <p
-                        className="font-display text-hero leading-[0.85] tabular-nums"
-                        style={{
-                          fontSize:
-                            "clamp(2rem, " +
-                            Math.min(25, 72 / String(step.count).length) +
-                            "cqw, 9rem)",
-                        }}
-                      >
-                        {step.count}
-                      </p>
-
-                      <p className="text-[10px] font-extrabold uppercase tracking-[0.14em]">
-                        Repetitions
-                      </p>
-                    </div>
-                  )}
-
-                  {step.compass && (
-                    <div
+                    <ChevronDown
+                      aria-hidden="true"
+                      size={28}
+                      strokeWidth={2.5}
                       className={
-                        "w-full rounded-2xl transition-colors duration-300 " +
-                        (bg ? "bg-hero/5" : "bg-transparent")
+                        "shrink-0 transition-transform duration-200 motion-reduce:transition-none " +
+                        (descriptionOpen ? "rotate-180" : "rotate-0")
                       }
+                    />
+                  </button>
+                ) : (
+                  <span className="[overflow-wrap:anywhere]">{step.name}</span>
+                )}
+              </h2>
+
+              <div id={descriptionId}>
+                <AnimatePresence initial={false}>
+                  {descriptionOpen && hasDescription && (
+                    <motion.div
+                      initial={{ height: 0 }}
+                      animate={{ height: "auto" }}
+                      exit={{ height: 0 }}
+                      transition={{
+                        duration: reduceMotion ? 0 : 0.28,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="overflow-hidden"
                     >
-                      <CompassWidget
-                        target="W"
-                        setBg={setBg}
-                        className="!p-0"
-                      />
-                    </div>
+                      <div className="mt-3 space-y-2 border-l-2 border-hero py-2 pl-4">
+                        {sadhana.desc && sadhana.desc !== step.action && (
+                          <p className="text-sm font-semibold text-muted-foreground">
+                            {sadhana.desc}
+                          </p>
+                        )}
+
+                        {step.action && (
+                          <p className="whitespace-pre-line text-base font-semibold leading-relaxed [overflow-wrap:anywhere]">
+                            {step.action}
+                          </p>
+                        )}
+                      </div>
+                    </motion.div>
                   )}
-                </div>
-              )}
-            </div>
-          )}
+                </AnimatePresence>
+              </div>
+            </header>
 
-          {step.timers != null && <Timer minutes={step.timers} />}
+            {/* Compass: an open instrument in the active theme */}
+            {step.compass && (
+              <div
+                className={
+                  "w-full border-y py-5 transition-colors duration-200 " +
+                  (bg ? "border-hero" : "border-border")
+                }
+              >
+                <CompassWidget
+                  target="W"
+                  setBg={setBg}
+                  className="!p-0 max-w-72"
+                />
+              </div>
+            )}
 
-          {step.yt_link && (
-            <div className="overflow-hidden rounded-2xl">
-              <YtPlayer yt_link={step.yt_link} />
-            </div>
-          )}
+            {/* Mantra and repetition counter */}
+            {(step.mantra || step.count != null) && (
+              <div className="flex flex-col gap-5 border-y border-border py-5">
+                {step.mantra && (
+                  <p className="whitespace-pre-line text-[clamp(1.25rem,6cqw,2.25rem)] font-extrabold leading-[1.2] tracking-tight [overflow-wrap:anywhere]">
+                    {step.mantra}
+                  </p>
+                )}
 
-          {/* Step controls */}
-          <div className="flex justify-between items-center gap-3 border-t border-border pt-4">
+                {step.mantra && step.count != null && (
+                  <div aria-hidden="true" className="h-px bg-border" />
+                )}
+
+                {step.count != null && (
+                  <div className="flex flex-col items-center justify-center gap-4 py-6">
+                    <span
+                      className="font-display leading-[1.05] tracking-normal text-hero tabular-nums"
+                      style={{
+                        fontSize:
+                          "clamp(4rem, " +
+                          Math.min(44, 112 / String(step.count).length) +
+                          "cqw, 12rem)",
+                      }}
+                    >
+                      {step.count}
+                    </span>
+
+                    <span className="font-display text-xl uppercase tracking-wide">
+                      Repetitions
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Timer: integrated into the active theme */}
+            {step.timers != null && (
+              <div className="border-y border-border py-3">
+                <Timer minutes={step.timers} />
+              </div>
+            )}
+
+            {/* Video: leave sizing and playback to the existing player */}
+            {step.yt_link && (
+              <div className="w-full overflow-hidden rounded-sm bg-[#141210]">
+                <YtPlayer yt_link={step.yt_link} />
+              </div>
+            )}
+          </section>
+
+          {/* Persistent icon-only step controls */}
+          <footer className=" z-20 flex items-center justify-between gap-3 border-t border-border bg-background pt-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
             <button
               type="button"
               disabled={currentStep === 0}
               onClick={() => changeStep(-1)}
               aria-label="Previous step"
-              className="p-4 rounded-full border border-border text-sm font-bold transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-35"
+              className="grid size-14 place-items-center rounded-sm border border-border transition-transform active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-30 motion-reduce:transition-none"
             >
-              <ArrowLeft size={20} />
+              <ArrowLeft size={26} strokeWidth={2.3} />
             </button>
 
             <button
@@ -306,13 +270,17 @@ export default function SadhanaContent() {
               aria-label={
                 currentStep === totalSteps - 1 ? "Finish sadhana" : "Next step"
               }
-              className="rounded-full bg-primary p-4 text-sm font-bold text-primary-foreground transition-transform active:scale-95"
+              className="grid h-14 w-24 place-items-center rounded-sm bg-primary text-primary-foreground transition-transform active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
             >
-              <ArrowRight size={20} />
+              {currentStep === totalSteps - 1 ? (
+                <Check size={28} strokeWidth={2.5} />
+              ) : (
+                <ArrowRight size={26} strokeWidth={2.5} />
+              )}
             </button>
-          </div>
-        </section>
+          </footer>
+        </>
       )}
-    </div>
+    </section>
   );
 }

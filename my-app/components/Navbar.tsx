@@ -141,7 +141,7 @@ export default function Navbar() {
             animate="visible"
             exit="exit"
             className="
-              dark fixed inset-y-0 left-1/2 z-40
+              fixed inset-y-0 left-1/2 z-40
               w-full max-w-lg -translate-x-1/2
               overflow-y-auto bg-background text-foreground
               px-5 pt-24 pb-28
