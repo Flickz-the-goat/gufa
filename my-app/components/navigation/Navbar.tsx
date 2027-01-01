@@ -10,7 +10,7 @@ import ThemeToggle from "./ThemeToggle";
 
 const navigation = [
   { name: "Sadhana", endpoint: "/sadhana" },
-  { name: "Puranas", endpoint: "/puranas" },
+  { name: "Puranas", endpoint: "/collections" },
   { name: "Downloads", endpoint: "/downloads" },
 ];
 
@@ -239,11 +239,16 @@ export default function Navbar() {
                         }}
                         className="flex items-center justify-between gap-4 select-none"
                       >
-                        <span className="font-display text-8xl leading-none">
-                          {item.page_num}
+                        <span className="flex min-w-0 flex-col gap-1">
+                          <span className="wrap-anywhere font-display text-3xl leading-tight">
+                            {item.book_name || `Book ${item.book_id}`}
+                          </span>
+                          <span className="text-sm font-semibold text-muted-foreground">
+                            Page {item.page_num}
+                          </span>
                         </span>
 
-                        <div className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground">
+                        <div className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
                           <ArrowRight size={22} />
                         </div>
                       </Link>

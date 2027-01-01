@@ -1,17 +1,5 @@
 @import "tailwindcss";
 
-/* Both darker GUFA themes retain compatibility with existing dark: utilities. */
-@custom-variant dark (&:where(
-  .dark:not([data-hero-theme="archive"]),
-  .dark:not([data-hero-theme="archive"]) *,
-  [data-hero-theme="himalayan"],
-  [data-hero-theme="himalayan"] *,
-  .astral:not([data-hero-theme="archive"]),
-  .astral:not([data-hero-theme="archive"]) *,
-  [data-hero-theme="astral"],
-  [data-hero-theme="astral"] *
-));
-
 @theme inline {
   /* Fonts */
   --font-sans: var(--font-bricolage), sans-serif;
@@ -48,11 +36,7 @@
   --color-hero-glass-foreground: var(--gufa-glass-foreground);
   --color-hero-glass-border: var(--gufa-glass-border);
 
-  --color-ivory: #f3e9d7;
-  --color-vermilion: #d52d08;
-  --color-saffron: #ef9f27;
   --color-charcoal: #141210;
-  --color-brass: #b88635;
 
   /* Activity heatmap */
   --color-activity-0: var(--activity-0);
@@ -60,6 +44,7 @@
   --color-activity-2: var(--activity-2);
   --color-activity-3: var(--activity-3);
   --color-activity-4: var(--activity-4);
+  --color-activity-4-foreground: var(--activity-4-foreground);
 
   /* Keep existing non-hero component radii. */
   --radius-sm: calc(var(--radius) - 4px);
@@ -75,10 +60,10 @@
 
 /*
  * Global theme: set data-hero-theme on html.
- * When no attribute is set, legacy .light and .dark keep working.
+ * next-themes applies the light or astral class on html.
  */
 
-/* 03 — Ritual Archive (default / legacy light) */
+/* Ritual Archive */
 :root,
 .light:not([data-hero-theme]),
 [data-hero-theme="archive"] {
@@ -111,12 +96,12 @@
   --activity-2: #e5a24a;
   --activity-3: #bb5e34;
   --activity-4: #8f3028;
+  --activity-4-foreground: white;
 
   --gufa-glass-bg: rgb(251 235 205 / 90%);
   --gufa-glass-foreground: #34221a;
   --gufa-glass-border: rgb(112 41 31 / 34%);
 
-  --gufa-art-himalayan: none;
   --gufa-art-astral: none;
   --gufa-art-archive: inline;
 
@@ -146,79 +131,7 @@
   --mountain-near: #6c2f26;
 }
 
-/* 01 — Himalayan Modernism (legacy dark) */
-.dark:not([data-hero-theme]),
-[data-hero-theme="himalayan"] {
-  color-scheme: dark;
-
-  --background: #a92c1a;
-  --foreground: #fff3df;
-  --primary: #f7e8ca;
-  --primary-foreground: #281c16;
-  --secondary: #862718;
-  --secondary-foreground: #fff3df;
-  --muted: #933020;
-  --muted-foreground: #f1d4b9;
-  --accent: #81261b;
-  --accent-foreground: #fff3df;
-  --card: #91291b;
-  --card-foreground: #fff3df;
-  --popover: #87291b;
-  --popover-foreground: #fff3df;
-  --destructive: #641d1d;
-  --destructive-foreground: #fff3df;
-  --border: #d69174;
-  --input: #d69174;
-  --ring: #f5b83e;
-  --hero: #f7e8ca;
-  --hero-foreground: #281c16;
-
-  --activity-0: #862718;
-  --activity-1: #c66e44;
-  --activity-2: #e59b42;
-  --activity-3: #f5bd64;
-  --activity-4: #f7e8ca;
-
-  --gufa-glass-bg: rgb(248 227 195 / 91%);
-  --gufa-glass-foreground: #30201a;
-  --gufa-glass-border: rgb(255 237 204 / 75%);
-
-  --gufa-art-himalayan: inline;
-  --gufa-art-astral: none;
-  --gufa-art-archive: none;
-
-  --gufa-hero-base: #b82b16;
-  --gufa-hero-title: #f7e8ca;
-  --gufa-hero-title-sweep: #ffd38d;
-  --gufa-hero-sky:
-    radial-gradient(
-      ellipse at 52% 78%,
-      #ffae55 0%,
-      #f56425 32%,
-      transparent 68%
-    ),
-    linear-gradient(166deg, #8e2118 0%, #ba2d17 38%, #e44e20 72%, #963018 100%);
-  --gufa-hero-grain-opacity: 0.5;
-
-  --geometry-ink: #f5e4c4;
-  --mountain-sun: #f5b83e;
-  --mountain-sun-top: var(--mountain-sun);
-  --mountain-sun-mid: var(--mountain-sun);
-  --mountain-sun-bottom: var(--mountain-sun);
-  --mountain-distant: #b74e35;
-  --mountain-distant-snow: #e3c8a5;
-  --mountain-rock: #232322;
-  --mountain-rock-light: #464039;
-  --mountain-snow: #f5e4c4;
-  --mountain-shadow-snow: #bea88e;
-  --mountain-midground: #292726;
-  --mountain-midground-highlight: #75604f;
-  --mountain-foreground: #b73522;
-  --mountain-foreground-light: #e55e32;
-  --mountain-near: #201d1c;
-}
-
-/* 02 — Indigo Astral */
+/* Indigo Astral */
 .astral:not([data-hero-theme]),
 [data-hero-theme="astral"] {
   color-scheme: dark;
@@ -250,12 +163,12 @@
   --activity-2: #91618e;
   --activity-3: #df827a;
   --activity-4: #f4b374;
+  --activity-4-foreground: var(--color-charcoal);
 
   --gufa-glass-bg: rgb(36 33 66 / 84%);
   --gufa-glass-foreground: #fff0dc;
   --gufa-glass-border: rgb(200 181 222 / 50%);
 
-  --gufa-art-himalayan: none;
   --gufa-art-astral: inline;
   --gufa-art-archive: none;
 

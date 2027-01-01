@@ -19,24 +19,6 @@
 }
 
 /* Legacy next-themes class and explicit hero theme both supported. */
-:global(.dark:not([data-hero-theme])) .page,
-:global([data-hero-theme="himalayan"]) .page {
-  --practice-paper-base: #f4e2c4;
-  --practice-paper-gradient:
-    radial-gradient(ellipse at 55% 72%, #f7c777 0%, transparent 65%),
-    linear-gradient(150deg, #fff0d6, #e7c7a2);
-  --practice-paper-ink: #281c16;
-  --practice-paper-symbol: #b32d1a;
-  --practice-paper-sun: #efa829;
-
-  --practice-ink-base: #232322;
-  --practice-ink-gradient:
-    radial-gradient(ellipse at 58% 80%, #89331f 0%, transparent 62%),
-    linear-gradient(155deg, #282523, #161413);
-  --practice-ink-text: #f7e8ca;
-  --practice-ink-symbol: #f5e4c4;
-  --practice-ink-sun: #e76b2c;
-}
 
 :global(.astral:not([data-hero-theme])) .page,
 :global([data-hero-theme="astral"]) .page {

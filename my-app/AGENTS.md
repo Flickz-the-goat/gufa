@@ -20,21 +20,7 @@ It must never resemble a generic meditation application, corporate dashboard, or
 
 ## 2. Theme System
 
-GUFA supports three distinct themes. Every new component must support all three.
-
-### Himalayan Modernism — `dark`
-
-Inspired by Himalayan expeditions, ancient ascetic traditions, and vintage Indian posters.
-
-- Warm charcoal and near-black backgrounds.
-- Vermilion, burnt orange, and kesari accents.
-- Warm ivory typography.
-- Angular mountain formations.
-- Bauhaus-inspired geometric artwork.
-- Earthy, volcanic underground gradients.
-- Strong contrast and restrained warmth.
-
-The atmosphere should feel rugged, disciplined, monumental, and grounded.
+GUFA supports two distinct themes. Every new component must support both.
 
 ### Indigo Astral — `astral`
 
@@ -71,7 +57,7 @@ Avoid pure white backgrounds and generic modern light-mode aesthetics.
 ## 3. Theme Implementation Rules
 
 - Use the existing `next-themes` theme system.
-- Preserve the existing `dark`, `astral`, and `light` theme identifiers.
+- Preserve the existing `astral` and `light` theme identifiers.
 - Inspect `globals.css` before introducing new styles.
 - Reuse existing semantic CSS variables and design tokens.
 - Respect existing theme-specific selectors and `data-hero-theme` attributes where applicable.
@@ -80,7 +66,7 @@ Avoid pure white backgrounds and generic modern light-mode aesthetics.
 - Use component-local CSS variables when a component requires its own artistic palette.
 - Keep component-specific styling isolated using CSS modules when appropriate.
 - Do not modify global theme tokens merely to fix an individual component.
-- Test every visual change across all three themes.
+- Test every visual change across both themes.
 
 Existing source code is the authoritative reference for exact color values, token names, and theme selectors.
 
@@ -238,7 +224,6 @@ Do not replace it with ordinary heading text or remove its distinctive proportio
 
 ### Sacred Geometry
 
-- Himalayan: Bauhaus-inspired geometric construction.
 - Astral: Large, centered sacred lotus geometry.
 - Archive: Centered traditional temple arches and jali patterns.
 
@@ -330,7 +315,7 @@ The Sadhana page follows an editorial spiritual-poster aesthetic.
 - Sharp-edged compositions.
 - Clear arrow-based navigation.
 
-Preserve the contrasting identities of the two primary practices across all three themes.
+Preserve the contrasting identities of the two primary practices across both themes.
 
 ### Secondary Practices
 
@@ -426,7 +411,7 @@ Before making any styling or visual changes:
 4. Understand the component's current visual hierarchy.
 5. Preserve the established GUFA design language.
 6. Make the smallest coherent change necessary.
-7. Verify compatibility with all three themes.
+7. Verify compatibility with both themes.
 8. Check mobile layout, accessibility, and animation behavior.
 
 When modifying existing components:

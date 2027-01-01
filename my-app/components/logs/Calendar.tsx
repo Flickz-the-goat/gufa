@@ -73,7 +73,7 @@ const getIntensity = (score?: number) => {
   if (score <= 75) return "bg-activity-2 text-charcoal";
   if (score < 100) return "bg-activity-3 text-charcoal";
 
-  return "bg-activity-4 text-white dark:text-charcoal";
+  return "bg-activity-4 text-activity-4-foreground";
 };
 
 export default function Calendar() {

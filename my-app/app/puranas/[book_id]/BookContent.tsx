@@ -7,11 +7,13 @@ import { useEffect, useState } from "react";
 import { apiUrl } from "@/lib/api-url";
 import { useSearchParams, useParams } from "next/navigation";
 
+import { deviBhagvatam } from "@/lib/books/collections";
 import type { BookPage } from "@/lib/books/types";
 
 export default function BookContent() {
   const { book_id } = useParams<{ book_id: string }>();
   const searchParams = useSearchParams();
+  const collectionId = searchParams.get("collection_id") || deviBhagvatam.id;
   const book_name = searchParams.get("name");
 
   const [pages, setPages] = useState<ListItem[]>();
@@ -60,11 +62,11 @@ export default function BookContent() {
   return (
     <section>
       <Link
-        href="/puranas"
+        href={`/collections/${encodeURIComponent(collectionId)}`}
         className="flex w-fit items-center gap-2 my-4 text-sm font-medium text-primary transition-colors hover:text-white px-3"
       >
         <ArrowLeft size={14} />
-        Puranas
+        Books
       </Link>
 
       <List

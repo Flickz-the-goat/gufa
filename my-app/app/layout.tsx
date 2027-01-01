@@ -46,11 +46,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${bricolage.variable} ${anton.variable} antialiased`}
     >
       <body className="min-h-dvh bg-background font-sans">
+        {/* Migrate retired preferences before next-themes reads storage. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try {
+              if (localStorage.getItem("theme") === "dark") {
+                localStorage.setItem("theme", "astral");
+              }
+            } catch {}`,
+          }}
+        />
         <ThemeProvider
           attribute="class"
-          themes={["light", "dark", "astral"]}
+          themes={["light", "astral"]}
           defaultTheme="astral"
           enableSystem={false}
+          enableColorScheme={false}
           disableTransitionOnChange
         >
           <StatusProvider>

@@ -7,9 +7,12 @@ import {
   useCallback,
   ReactNode,
 } from 'react'
+import { apiUrl } from '@/lib/api-url'
+import type { Book } from '@/lib/books/types'
 
 export interface ReadingStatus {
   book_id: number
+  book_name?: string
   page_num: number
   endpoint: string
 }
@@ -55,11 +58,47 @@ export function StatusProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(status))
   }, [status, loaded])
 
+  // Resolve names for both legacy history and books opened directly in the reader.
+  const unnamedBookIds = Object.values(status)
+    .filter(entry => !entry.book_name)
+    .map(entry => entry.book_id)
+    .join(',')
+
+  useEffect(() => {
+    if (!unnamedBookIds) return
+    const controller = new AbortController()
+
+    async function fillBookNames() {
+      try {
+        const response = await fetch(apiUrl('/books'), { signal: controller.signal })
+        if (!response.ok) return
+        const { books }: { books: Book[] } = await response.json()
+        if (controller.signal.aborted) return
+
+        setStatus(prev => {
+          const updated = { ...prev }
+          for (const book of books) {
+            const entry = prev[book.id]
+            if (entry && !entry.book_name && book.name) {
+              updated[book.id] = { ...entry, book_name: book.name }
+            }
+          }
+          return updated
+        })
+      } catch (error) {
+        if (!controller.signal.aborted) console.error('Failed to load book names:', error)
+      }
+    }
+
+    void fillBookNames()
+    return () => controller.abort()
+  }, [unnamedBookIds])
+
   // Update existing book entry or insert a new one
   const updateStatus = useCallback((entry: ReadingStatus) => {
     setStatus(prev => ({
       ...prev,
-      [entry.book_id]: entry,
+      [entry.book_id]: { ...prev[entry.book_id], ...entry },
     }))
   }, [])
 

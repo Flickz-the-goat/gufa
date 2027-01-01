@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 
 const navigation = [
   { href: "/", label: "Home", icon: "home" },
-  { href: "/puranas", label: "Puranas", icon: "books" },
+  { href: "/collections", label: "Puranas", icon: "books" },
   { href: "/sadhana", label: "Sadhana", icon: "sadhana" },
 ] as const;
 
@@ -98,7 +98,8 @@ export default function BottomNav() {
           const active =
             href === "/"
               ? pathname === "/"
-              : pathname === href || pathname.startsWith(`${href}/`);
+              : pathname === href || pathname.startsWith(`${href}/`) ||
+                (icon === "books" && pathname.startsWith("/puranas/"));
 
           return (
             <Link

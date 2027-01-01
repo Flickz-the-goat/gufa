@@ -4,7 +4,7 @@ import { useId } from "react";
 import { motion } from "framer-motion";
 import { geometryIntro } from "./HomeIntro";
 
-export type HeroTheme = "himalayan" | "astral" | "archive";
+export type HeroTheme = "astral" | "archive";
 
 interface SacredGeometryProps {
   theme?: HeroTheme;
@@ -33,26 +33,7 @@ export default function SacredGeometry({
       strokeLinejoin="round"
       data-layer="geometry"
     >
-      {/* 01 — Himalayan Modernism: asymmetric Bauhaus composition. */}
-      {(!theme || theme === "himalayan") && (
-        <g
-          data-artwork="bauhaus"
-          style={{
-            display: theme ? "inline" : "var(--gufa-art-himalayan, inline)",
-          }}
-          stroke="var(--geometry-ink, #F5E4C4)"
-          strokeWidth="2"
-          opacity=".76"
-        >
-          <circle cx="68" cy="271" r="166" />
-          <path d="M0 78H115V431 M0 326H335" />
-          <path d="M115 78V27 M335 326V365" opacity=".55" />
-          <path d="M660 70H800 M704 70V206" opacity=".5" />
-          <circle cx="704" cy="70" r="37" opacity=".55" />
-        </g>
-      )}
-
-      {/* 02 — Indigo Astral: overlapping lotus petals. */}
+      {/* Indigo Astral: overlapping lotus petals. */}
       {(!theme || theme === "astral") && (
         <g
           data-artwork="lotus"
@@ -90,7 +71,7 @@ export default function SacredGeometry({
         </g>
       )}
 
-      {/* 03 — Ritual Archive: scalloped arch and geometric jali. */}
+      {/* Ritual Archive: scalloped arch and geometric jali. */}
       {(!theme || theme === "archive") && (
         <g
           data-artwork="temple-arch"

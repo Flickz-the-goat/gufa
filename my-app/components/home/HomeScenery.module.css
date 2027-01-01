@@ -28,12 +28,6 @@
   background-repeat: no-repeat;
 }
 
-:global(.dark:not([data-hero-theme])) .scene,
-:global([data-hero-theme="himalayan"]) .scene {
-  --gufa-cave-middle: #43251d;
-  --gufa-cave-depth: #181311;
-}
-
 :global(.astral:not([data-hero-theme])) .scene,
 :global([data-hero-theme="astral"]) .scene {
   --gufa-cave-middle: #28203c;
@@ -59,11 +53,11 @@
 
   /* Overlap the SVG by one pixel to avoid a subpixel seam. */
   margin-top: -1px;
-  background-color: var(--mountain-near, #201d1c);
+  background-color: var(--mountain-near);
   background-image: linear-gradient(
     180deg,
-    var(--mountain-near, #201d1c) 0%,
-    var(--mountain-near, #201d1c) 5%,
+    var(--mountain-near) 0%,
+    var(--mountain-near) 5%,
     var(--gufa-cave-middle) 45%,
     var(--gufa-cave-depth) 100%
   );

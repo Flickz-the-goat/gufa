@@ -27,15 +27,15 @@ export default function Fire({ score }: FireProps) {
           <linearGradient id={sunId} x1="75%" y1="0%" x2="20%" y2="100%">
             <stop
               offset="0%"
-              stopColor="var(--mountain-sun-top, var(--mountain-sun, #F5B83E))"
+              stopColor="var(--mountain-sun-top)"
             />
             <stop
               offset="55%"
-              stopColor="var(--mountain-sun-mid, var(--mountain-sun, #F5B83E))"
+              stopColor="var(--mountain-sun-mid)"
             />
             <stop
               offset="100%"
-              stopColor="var(--mountain-sun-bottom, var(--mountain-sun, #F5B83E))"
+              stopColor="var(--mountain-sun-bottom)"
             />
           </linearGradient>
           <filter
@@ -107,7 +107,7 @@ export default function Fire({ score }: FireProps) {
                417 368 461 322 504 297 532 312 575 269
                608 301 627 286 670 324 710 295 743 329
                772 344 800 370 V570 H0Z"
-            fill="var(--mountain-distant, #B74E35)"
+            fill="var(--mountain-distant)"
           />
           <path
             d="M44 349 90 303 113 315 152 278 182 312
@@ -118,7 +118,7 @@ export default function Fire({ score }: FireProps) {
                670 324 710 295 743 329 711 314 693 335
                650 337 626 305 611 323 578 286 557 317
                535 331Z"
-            fill="var(--mountain-distant-snow, #E3C8A5)"
+            fill="var(--mountain-distant-snow)"
           />
         </motion.g>
 
@@ -134,7 +134,7 @@ export default function Fire({ score }: FireProps) {
                511 235 544 268 574 278 593 263 632 294
                659 306 689 336 718 330 751 359 800 384
                V570 H0Z"
-            fill="var(--mountain-rock, #232322)"
+            fill="var(--mountain-rock)"
           />
 
           {/* Snowfields on the illuminated faces. */}
@@ -145,7 +145,7 @@ export default function Fire({ score }: FireProps) {
                354 302 367 269 341 288 320 310 295 327
                309 297 281 316 260 332 251 321 227 348
                206 355 180 370 166 367 143 391Z"
-            fill="var(--mountain-snow, #F5E4C4)"
+            fill="var(--mountain-snow)"
           />
 
           {/* Main summit's shaded snow face. */}
@@ -157,7 +157,7 @@ export default function Fire({ score }: FireProps) {
                579 301 551 296 521 261 492 246 506 283
                480 267 460 231 449 254 457 295 436 272
                430 219Z"
-            fill="var(--mountain-shadow-snow, #BEA88E)"
+            fill="var(--mountain-shadow-snow)"
           />
 
           {/* Broken snow gullies descending from the ridgelines. */}
@@ -171,7 +171,7 @@ export default function Fire({ score }: FireProps) {
                238 343 257 309Z
                M593 263 574 278 550 310 566 304 553 334
                581 310 602 288Z"
-            fill="var(--mountain-snow, #F5E4C4)"
+            fill="var(--mountain-snow)"
           />
 
           {/* Narrow rock cuts that add texture to the snowfields. */}
@@ -183,7 +183,7 @@ export default function Fire({ score }: FireProps) {
                M251 287 244 306 232 315 238 296Z
                M483 221 494 240 527 267 513 243Z
                M593 263 604 284 629 304 619 286Z"
-            fill="var(--mountain-rock, #232322)"
+            fill="var(--mountain-rock)"
           />
 
           {/* Large angular buttresses below the snowline. */}
@@ -196,7 +196,7 @@ export default function Fire({ score }: FireProps) {
                514 338 487 303Z
                M260 332 281 316 271 349 249 369 235 410
                207 431 225 377Z"
-            fill="var(--mountain-rock-light, #464039)"
+            fill="var(--mountain-rock-light)"
           />
 
           <path
@@ -204,7 +204,7 @@ export default function Fire({ score }: FireProps) {
                327 411 343 380 361 342 383 315 402 286Z
                M487 303 514 338 536 350 563 388 545 380
                519 354 500 345Z"
-            fill="var(--mountain-shadow-snow, #BEA88E)"
+            fill="var(--mountain-shadow-snow)"
           />
         </motion.g>
 
@@ -219,7 +219,7 @@ export default function Fire({ score }: FireProps) {
                362 458 400 466 437 448 482 457 519 432
                556 425 592 396 629 389 661 364 688 379
                725 366 764 389 800 407 V570 H0Z"
-            fill="var(--mountain-midground, #292726)"
+            fill="var(--mountain-midground)"
           />
           <path
             d="M0 327 35 353 74 379 111 381 149 410
@@ -229,7 +229,7 @@ export default function Fire({ score }: FireProps) {
                M592 396 629 389 661 364 688 379 725 366
                764 389 729 382 692 396 665 381 640 403
                608 409Z"
-            fill="var(--mountain-midground-highlight, #75604F)"
+            fill="var(--mountain-midground-highlight)"
           />
         </motion.g>
 
@@ -244,7 +244,7 @@ export default function Fire({ score }: FireProps) {
                437 517 474 506 511 481 552 474 592 449
                636 442 675 415 715 426 756 405 800 391
                V570 H0Z"
-            fill="var(--mountain-foreground, #B73522)"
+            fill="var(--mountain-foreground)"
           />
           <path
             d="M0 443 42 454 83 478 130 486 178 508
@@ -254,7 +254,7 @@ export default function Fire({ score }: FireProps) {
                636 442 675 415 715 426 756 405 800 391
                V415 L759 428 718 452 683 444 650 464
                603 474 567 490 532 502 491 520Z"
-            fill="var(--mountain-foreground-light, #E55E32)"
+            fill="var(--mountain-foreground-light)"
           />
         </motion.g>
 
@@ -268,7 +268,7 @@ export default function Fire({ score }: FireProps) {
                291 548 348 558 412 550 475 557 526 540
                582 549 639 525 691 513 743 488 800 479
                V570 H0Z"
-            fill="var(--mountain-near, #201D1C)"
+            fill="var(--mountain-near)"
           />
         </motion.g>
       </svg>

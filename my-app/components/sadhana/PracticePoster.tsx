@@ -167,7 +167,11 @@ interface PracticePosterProps {
   index: number;
 }
 
-export default function PracticePoster({ name, href, index }: PracticePosterProps) {
+export default function PracticePoster({
+  name,
+  href,
+  index,
+}: PracticePosterProps) {
   const reduceMotion = useReducedMotion();
   const words = name.trim().split(/\s+/);
   const longestWord = Math.max(1, ...words.map((word) => word.length));

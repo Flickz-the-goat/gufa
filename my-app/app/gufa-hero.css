@@ -1,42 +1,11 @@
 /*
  * GUFA — Indian Neo-Modernism
  * Import this stylesheet once from globals.css.
- * Set data-hero-theme="himalayan" | "astral" | "archive"
+ * Set data-hero-theme="astral" | "archive"
  * on the hero, or eventually on an ancestor of the whole homepage.
  */
 
-/* 01 — Himalayan Modernism (default) */
-:root,
-[data-hero-theme="himalayan"] {
-  --gufa-hero-base: #b82b16;
-  --gufa-hero-title: #f7e8ca;
-  --gufa-hero-title-sweep: #ffd38d;
-  --gufa-hero-sky:
-    radial-gradient(
-      ellipse at 52% 78%,
-      #ffae55 0%,
-      #f56425 32%,
-      transparent 68%
-    ),
-    linear-gradient(166deg, #8e2118 0%, #ba2d17 38%, #e44e20 72%, #963018 100%);
-  --gufa-hero-grain-opacity: 0.48;
-
-  --geometry-ink: #f5e4c4;
-  --mountain-sun: #f5b83e;
-  --mountain-distant: #b74e35;
-  --mountain-distant-snow: #e3c8a5;
-  --mountain-rock: #232322;
-  --mountain-rock-light: #464039;
-  --mountain-snow: #f5e4c4;
-  --mountain-shadow-snow: #bea88e;
-  --mountain-midground: #292726;
-  --mountain-midground-highlight: #75604f;
-  --mountain-foreground: #b73522;
-  --mountain-foreground-light: #e55e32;
-  --mountain-near: #201d1c;
-}
-
-/* 02 — Indigo Astral */
+/* Indigo Astral */
 [data-hero-theme="astral"] {
   --gufa-hero-base: #17172f;
   --gufa-hero-title: #f7e9d4;
@@ -68,7 +37,8 @@
   --mountain-near: #14152e;
 }
 
-/* 03 — Ritual Archive */
+/* Ritual Archive */
+:root,
 [data-hero-theme="archive"] {
   --gufa-hero-base: #f2deba;
   --gufa-hero-title: #70291f;

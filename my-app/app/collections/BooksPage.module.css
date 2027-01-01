@@ -18,25 +18,6 @@
   --book-cloth-art: #f3d4ac;
 }
 
-:global(.dark:not([data-hero-theme])) .page,
-:global([data-hero-theme="himalayan"]) .page {
-  --book-paper: #f4e2c4;
-  --book-paper-sky:
-    radial-gradient(ellipse at 88% 72%, #f5be68 0%, transparent 63%),
-    linear-gradient(150deg, #fff0d6, #e7c7a2);
-  --book-paper-ink: #281c16;
-  --book-paper-number: #b82b16;
-  --book-paper-art: #a63b22;
-
-  --book-cloth: #232322;
-  --book-cloth-sky:
-    radial-gradient(ellipse at 92% 78%, #81341e 0%, transparent 65%),
-    linear-gradient(155deg, #292623, #181514);
-  --book-cloth-ink: #f7e8ca;
-  --book-cloth-number: #f5c66a;
-  --book-cloth-art: #f5e4c4;
-}
-
 :global(.astral:not([data-hero-theme])) .page,
 :global([data-hero-theme="astral"]) .page {
   --book-paper: #f7c58c;
