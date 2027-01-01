@@ -65,9 +65,6 @@
   pointer-events: none;
 }
 
-.bauhaus {
-  display: var(--gufa-art-himalayan, none);
-}
 .lotus {
   display: var(--gufa-art-astral, none);
 }

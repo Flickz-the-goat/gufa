@@ -1,0 +1,134 @@
+.folder {
+  --stock: #e9cfa0;
+  --print: #f5dca0;
+  --lettering: #54291e;
+
+  position: relative;
+  display: block;
+  isolation: isolate;
+  container-type: inline-size;
+  padding-top: 2.25rem;
+  color: var(--lettering);
+}
+
+:global(.astral) .folder {
+  --stock: #39304f;
+  --print: #a17aab;
+  --lettering: #fff0dc;
+} /* The back leaf has a projecting tab and carries the loose sheets. */
+
+.folder::before {
+  z-index: 0;
+  content: "";
+  position: absolute;
+  inset: 0 2px 1px;
+  background: var(--print);
+  clip-path: polygon(
+    0 0,
+    30% 0,
+    calc(30% + 1rem) 1rem,
+    100% 1rem,
+    100% 100%,
+    0 100%
+  );
+}
+
+.sheets {
+  z-index: 1;
+  position: absolute;
+  inset: 1.1rem 0.75rem 1rem;
+  transform: rotate(-1.2deg);
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--book-paper) 0 4px,
+    var(--book-paper-art) 4px 5px
+  );
+  border: 1px solid var(--book-paper-art);
+}
+
+.pocket {
+  --gufa-hero-base: var(--stock);
+  --gufa-hero-sky: linear-gradient(
+    110deg,
+    var(--stock) 20%,
+    color-mix(in srgb, var(--stock) 90%, var(--print))
+  );
+  z-index: 2;
+  background-color: var(--stock);
+  position: relative;
+  display: flex;
+  isolation: isolate;
+  overflow: hidden;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1.1rem;
+  min-height: clamp(10rem, 45cqw, 14rem);
+  padding: 1.85rem clamp(1rem, 5cqw, 1.6rem) 0.8rem;
+  clip-path: polygon(
+    0 0.55rem,
+    59% 0.55rem,
+    calc(59% + 0.9rem) 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+
+.print {
+  position: absolute;
+  inset: 10 -20 0 auto;
+
+  width: 80%;
+  height: 100%;
+
+  z-index: 1;
+  opacity: 1;
+
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+.title {
+  position: relative;
+  z-index: 2;
+  max-width: 100%;
+  font-family: var(--font-anton, Impact), sans-serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 11cqw, 3.4rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.pocket:has(.print) .title {
+  max-width: 58%;
+}
+.action {
+  z-index: 2;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.5rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  font-size: 0.825rem;
+  font-weight: 650;
+}
+
+.folder:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .sheets {
+    transition: transform 160ms ease-out;
+  }
+
+  .folder:hover .sheets,
+  .folder:focus-visible .sheets {
+    transform: translateY(-3px) rotate(-1.6deg);
+  }
+}

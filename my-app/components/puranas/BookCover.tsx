@@ -33,12 +33,6 @@ function CoverArtwork() {
       aria-hidden="true"
       className={styles.coverArt}
     >
-      <g className={styles.bauhaus}>
-        <circle cx="80" cy="80" r="67" />
-        <circle cx="80" cy="80" r="43" />
-        <path d="M80 0V160 M0 80H160 M13 13H80V80H147V147H80" />
-        <path d="M13 147L147 13" strokeDasharray="3 5" />
-      </g>
       <g className={styles.lotus}>
         <circle cx="80" cy="80" r="70" />
         <path d="M80 133C47 98 46 58 80 15C114 58 113 98 80 133Z" />
