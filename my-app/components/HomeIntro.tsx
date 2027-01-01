@@ -14,11 +14,11 @@ export const HOME_INTRO = {
   foreground: 0.46,
   near: 0.6,
   mountainDuration: 0.65,
-  sun: 1.25,
-  sunDuration: 0.65,
-  geometry: 1.9,
-  geometryDuration: 0.46,
-  title: 2.36,
+  sun: 1.5,
+  sunDuration: 0.75,
+  geometry: 2.13,
+  geometryDuration: 0.6,
+  title: 0.1,
 } as const;
 
 export function riseFromBelow(

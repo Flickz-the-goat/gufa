@@ -198,7 +198,7 @@
       transparent 68%
     ),
     linear-gradient(166deg, #8e2118 0%, #ba2d17 38%, #e44e20 72%, #963018 100%);
-  --gufa-hero-grain-opacity: 0.27;
+  --gufa-hero-grain-opacity: 0.5;
 
   --geometry-ink: #f5e4c4;
   --mountain-sun: #f5b83e;

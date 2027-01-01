@@ -13,6 +13,7 @@ export default function Fire({ score }: FireProps) {
   const sunId = `gufa-sun-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const intensity = Math.min(100, Math.max(0, score)) / 100;
   const sunY = 500 - intensity * 310;
+  const sunGrainId = `${sunId}-grain`;
 
   return (
     <div className="pointer-events-none w-full select-none">
@@ -37,6 +38,42 @@ export default function Fire({ score }: FireProps) {
               stopColor="var(--mountain-sun-bottom, var(--mountain-sun, #F5B83E))"
             />
           </linearGradient>
+          <filter
+            id={sunGrainId}
+            x="0%"
+            y="0%"
+            width="100%"
+            height="100%"
+            colorInterpolationFilters="sRGB"
+          >
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.75"
+              numOctaves="3"
+              stitchTiles="stitch"
+              result="noise"
+            />
+
+            <feColorMatrix
+              in="noise"
+              type="saturate"
+              values="0"
+              result="monoNoise"
+            />
+
+            <feComponentTransfer in="monoNoise" result="grain">
+              <feFuncA type="linear" slope="var(--mountain-sun-grain, 0)" />
+            </feComponentTransfer>
+
+            <feBlend
+              in="SourceGraphic"
+              in2="grain"
+              mode="overlay"
+              result="texturedSun"
+            />
+
+            <feComposite in="texturedSun" in2="SourceAlpha" operator="in" />
+          </filter>
         </defs>
 
         {/* Sun: score still controls its height; centered in the viewBox. */}
@@ -49,6 +86,7 @@ export default function Fire({ score }: FireProps) {
             cy={sunY}
             r={112}
             fill={`url(#${sunId})`}
+            filter={`url(#${sunGrainId})`}
             initial={false}
             animate={{ cy: sunY }}
             transition={{

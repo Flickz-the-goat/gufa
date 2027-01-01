@@ -188,11 +188,6 @@ export default function SadhanaPage() {
       className={`@container mx-auto flex w-full max-w-lg flex-col gap-6 px-3 py-4 ${styles.page}`}
     >
       <header className={styles.header}>
-        <Link href="/" className={styles.backLink}>
-          <ArrowLeft size={17} strokeWidth={2} />
-          Home
-        </Link>
-
         <h1 className={styles.heading}>SADHANA</h1>
       </header>
 
@@ -237,11 +232,11 @@ export default function SadhanaPage() {
                   <PracticeSymbol index={index} />
                 </div>
 
-                <div className={styles.posterFooter} aria-hidden="true">
-                  <motion.div variants={arrowVariants}>
-                    <ArrowRight size={27} strokeWidth={2.1} />
-                  </motion.div>
-                </div>
+                {/*   <div className={styles.posterFooter} aria-hidden="true"> */}
+                {/*     <motion.div variants={arrowVariants}> */}
+                {/*       <ArrowRight size={27} strokeWidth={2.1} /> */}
+                {/*     </motion.div> */}
+                {/*   </div> */}
               </Link>
             </motion.div>
           );

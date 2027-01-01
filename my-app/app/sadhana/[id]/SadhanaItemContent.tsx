@@ -204,7 +204,7 @@ export default function SadhanaContent() {
 
             {/* Mantra and repetition counter */}
             {(step.mantra || step.count != null) && (
-              <div className="flex flex-col gap-5 border-y border-border py-5">
+              <div className="flex flex-col gap-5 py-5">
                 {step.mantra && (
                   <p className="whitespace-pre-line text-[clamp(1.25rem,6cqw,2.25rem)] font-extrabold leading-[1.2] tracking-tight [overflow-wrap:anywhere]">
                     {step.mantra}
@@ -239,7 +239,7 @@ export default function SadhanaContent() {
 
             {/* Timer: integrated into the active theme */}
             {step.timers != null && (
-              <div className="border-y border-border py-3">
+              <div className="py-3">
                 <Timer minutes={step.timers} />
               </div>
             )}

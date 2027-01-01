@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 
 const WORD = "TAPASYA";
 const WIDTH = 1600;
-const HEIGHT = 900;
+const HEIGHT = 800;
 const TOP = 10;
 const SIDE_PADDING = 16;
 const EDGE_HEIGHT = 870;
-const CENTER_HEIGHT = 570;
+const CENTER_HEIGHT = 500;
 const SOURCE_HEIGHT = 880;
 
 /**
@@ -133,7 +133,7 @@ export default function TapasyaWordmark() {
     <div
       ref={ref}
       aria-hidden="true"
-      className="relative aspect-[10/9] w-full font-display"
+      className="relative aspect-[12/9] w-full font-display"
     >
       {mask ? (
         <div

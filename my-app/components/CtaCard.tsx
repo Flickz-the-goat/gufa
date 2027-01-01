@@ -16,7 +16,6 @@ export function CtaCard({ layoutId, onClick, disabled, open }: CtaCardProps) {
   return (
     <motion.button
       type="button"
-      layoutId={layoutId}
       onClick={onClick}
       disabled={disabled}
       aria-haspopup="dialog"
@@ -31,11 +30,6 @@ export function CtaCard({ layoutId, onClick, disabled, open }: CtaCardProps) {
         press: { scaleX: 1.02, scaleY: 0.94 },
       }}
       transition={{
-        layout: {
-          type: "spring",
-          stiffness: 140,
-          damping: 22,
-        },
         type: "spring",
         stiffness: 400,
         damping: 22,

@@ -1,0 +1,82 @@
+/*
+ * Homepage only. No changes to global theme tokens or the existing
+ * hero-sky grain filter. HomeIntro is the relative containing block.
+ */
+.scene:global(.hero-sky) {
+  /* Ritual Archive — red earth and deep sandstone. */
+  --gufa-cave-middle: #8e4630;
+  --gufa-cave-depth: #3b211b;
+
+  position: absolute;
+  inset-inline: 0;
+
+  /*
+   * Match the existing root layout: 36px navbar button + 16px padding.
+   * Extending behind the navbar preserves the original summit alignment.
+   * Cover the main element's bottom navigation padding, too.
+   */
+  top: calc(0px - var(--gufa-scene-navbar-offset, 3.25rem));
+  bottom: calc(
+    0px - var(--gufa-scene-bottom-padding, 6rem) -
+      env(safe-area-inset-bottom, 0px)
+  );
+  z-index: 0;
+
+  /* The sky stays viewport-sized even as the document becomes taller. */
+  background-size: 100% 100svh;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+:global(.dark:not([data-hero-theme])) .scene,
+:global([data-hero-theme="himalayan"]) .scene {
+  --gufa-cave-middle: #43251d;
+  --gufa-cave-depth: #181311;
+}
+
+:global(.astral:not([data-hero-theme])) .scene,
+:global([data-hero-theme="astral"]) .scene {
+  --gufa-cave-middle: #28203c;
+  --gufa-cave-depth: #100f20;
+}
+
+.descent {
+  position: absolute;
+  inset-inline: 0;
+  /* Fire's summit is at y=177 of its 800-unit-wide viewBox. */
+  top: max(0px, calc(46svh - 22.125cqw));
+  bottom: 0;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.underground {
+  /* Grow with the actual homepage content; never a fixed 100svh tail. */
+  flex: 1 0 0;
+  min-height: 0;
+  width: 100%;
+
+  /* Overlap the SVG by one pixel to avoid a subpixel seam. */
+  margin-top: -1px;
+  background-color: var(--mountain-near, #201d1c);
+  background-image: linear-gradient(
+    180deg,
+    var(--mountain-near, #201d1c) 0%,
+    var(--mountain-near, #201d1c) 5%,
+    var(--gufa-cave-middle) 45%,
+    var(--gufa-cave-depth) 100%
+  );
+}
+
+/*
+ * A scroll-linked atmospheric veil. It sits above the landscape but below
+ * the existing hero-sky grain (::after, z-index: 20) and the foreground UI.
+ */
+.caveShade {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background-color: var(--gufa-cave-depth);
+  pointer-events: none;
+}
