@@ -4,10 +4,7 @@ import { useEffect, useState } from "react";
 import { apiUrl } from "@/lib/api-url";
 import { downloadBook } from "@/lib/downloads/download-book";
 
-interface Book {
-  id: number;
-  name: string;
-}
+import type { Book } from "@/lib/books/types";
 
 export default function DownloadPage() {
   const [books, setBooks] = useState<Book[]>([]);

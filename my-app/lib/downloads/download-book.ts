@@ -1,19 +1,6 @@
 import { apiUrl } from "@/lib/api-url";
-import {
-  generateBookPdf,
-  type PageContent,
-} from "./book-pdf";
-
-interface Book {
-  id: number;
-  name: string;
-}
-
-interface Page {
-  id: number;
-  book_id: number;
-  page_number: number;
-}
+import { generateBookPdf } from "./book-pdf";
+import type { Book, BookPage, PageContent } from "@/lib/books/types";
 
 interface DownloadProgress {
   current: number;
@@ -36,7 +23,7 @@ export async function downloadBook(
 
   const pagesData = await pagesResponse.json();
 
-  const pages: Page[] = pagesData.pages;
+  const pages: BookPage[] = pagesData.pages;
 
   if (!pages.length) {
     throw new Error("This book has no pages");
@@ -104,4 +91,3 @@ export async function downloadBook(
     status: "PDF ready",
   });
 }
-

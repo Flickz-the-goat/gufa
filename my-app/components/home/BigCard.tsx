@@ -14,7 +14,7 @@ import {
 import { useLogs } from "@/lib/log_context";
 import { CtaCard } from "./CtaCard";
 import LogModal from "@/components/logs/LogModal";
-import { todo_list } from "@/lists/todo_list";
+import { dailyTodos } from "@/lists/daily-todos";
 import { getHinduTithi, type TithiType } from "@/lib/tithi";
 import { titleIntro } from "./HomeIntro";
 import TapasyaWordmark from "./TapasyaWordmark";
@@ -175,7 +175,7 @@ export default function BigCard() {
         {showLog && (
           <LogModal
             layoutId="feed-the-fire"
-            todoList={todo_list}
+            todoList={dailyTodos}
             onClose={() => setShowLog(false)}
             onDone={() => setDisabled(true)}
           />

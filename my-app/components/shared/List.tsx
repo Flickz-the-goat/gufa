@@ -5,14 +5,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { ChevronRight, ChevronLeft, Search } from "lucide-react";
 
-export interface ListType {
-  id: string | number;
-  name: string;
-  endpoint: string;
-}
+import type { ListItem } from "@/lib/list-item";
 
 interface ListProps {
-  list: ListType[];
+  list: ListItem[];
   list_name: string;
   list_desc: string;
   search?: boolean;

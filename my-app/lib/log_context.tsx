@@ -13,7 +13,7 @@ import {
 } from "react";
 
 import { apiUrl } from "@/lib/api-url";
-import { normalizeDate } from "@/components/logs/Calendar";
+import { normalizeDate } from "@/lib/log-dates";
 
 export interface Logs {
   id: number;

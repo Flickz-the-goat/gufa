@@ -1,0 +1,152 @@
+.volumeName,
+.volumeNumber,
+.bookTitle {
+  font-family: var(--font-anton, Impact), sans-serif;
+  font-weight: 400;
+}
+
+.paper {
+  --gufa-hero-base: var(--book-paper);
+  --gufa-hero-sky: var(--book-paper-sky);
+  --cover-ink: var(--book-paper-ink);
+  --cover-number: var(--book-paper-number);
+  --cover-art: var(--book-paper-art);
+}
+
+.ink {
+  --gufa-hero-base: var(--book-cloth);
+  --gufa-hero-sky: var(--book-cloth-sky);
+  --cover-ink: var(--book-cloth-ink);
+  --cover-number: var(--book-cloth-number);
+  --cover-art: var(--book-cloth-art);
+}
+
+/* The global hero-sky class adds the gradient and static grain. */
+.cover {
+  --gufa-hero-grain-opacity: 0.19;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-width: 0;
+  min-height: 13rem;
+  aspect-ratio: 4 / 5;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.8rem 0.8rem 0.65rem 1.2rem;
+  color: var(--cover-ink);
+  border: 1px solid color-mix(in srgb, var(--cover-ink) 36%, transparent);
+  border-radius: 2px var(--gufa-glass-radius, 0.375rem)
+    var(--gufa-glass-radius, 0.375rem) 2px;
+  overflow: hidden;
+  transition: transform 180ms cubic-bezier(0.2, 0.75, 0.3, 1);
+}
+
+/* A simple printed binding, not a 3D book effect. */
+.cover::before {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 0.48rem;
+  content: "";
+  background: color-mix(in srgb, var(--cover-ink) 10%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--cover-ink) 35%, transparent);
+  pointer-events: none;
+}
+
+.coverArt {
+  position: absolute;
+  right: -14%;
+  bottom: 1.6rem;
+  width: 90%;
+  max-width: 12rem;
+  height: auto;
+  color: var(--cover-art);
+  opacity: 0.26;
+  pointer-events: none;
+}
+
+.bauhaus {
+  display: var(--gufa-art-himalayan, none);
+}
+.lotus {
+  display: var(--gufa-art-astral, none);
+}
+.archive {
+  display: var(--gufa-art-archive, inline);
+}
+
+.collection,
+.coverContent {
+  position: relative;
+  z-index: 1;
+}
+
+.collection {
+  margin: 0;
+  color: inherit;
+  font-size: 0.76rem;
+  font-weight: 750;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.coverContent {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.volumeName,
+.bookTitle {
+  margin: 0;
+  text-transform: uppercase;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.volumeName {
+  font-size: clamp(1rem, 15cqw, 2.1rem);
+}
+
+.bookTitle {
+  font-size: clamp(1.2rem, 18cqw, 2.65rem);
+}
+
+.volumeNumber {
+  display: block;
+  color: var(--cover-number);
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+  font-variant-numeric: lining-nums tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cover:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.cover:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.cover:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover {
+    transition: none;
+  }
+
+  .cover:hover,
+  .cover:active {
+    transform: none;
+  }
+}

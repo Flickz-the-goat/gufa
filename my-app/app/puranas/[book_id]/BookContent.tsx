@@ -1,23 +1,20 @@
 "use client";
-import List, { ListType } from "@/components/shared/List";
+import type { ListItem } from "@/lib/list-item";
+import List from "@/components/shared/List";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { apiUrl } from "@/lib/api-url";
 import { useSearchParams, useParams } from "next/navigation";
 
-interface Page {
-  id: number;
-  book_id: number;
-  page_number: number;
-}
+import type { BookPage } from "@/lib/books/types";
 
 export default function BookContent() {
   const { book_id } = useParams<{ book_id: string }>();
   const searchParams = useSearchParams();
   const book_name = searchParams.get("name");
 
-  const [pages, setPages] = useState<ListType[]>();
+  const [pages, setPages] = useState<ListItem[]>();
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
@@ -36,8 +33,8 @@ export default function BookContent() {
         const data = await response.json();
         if (controller.signal.aborted) return;
 
-        const pages_list: ListType[] = [];
-        data.pages.map((page: Page) => {
+        const pages_list: ListItem[] = [];
+        data.pages.map((page: BookPage) => {
           pages_list.push({
             id: page.id,
             name: `Page ${page.id}`,

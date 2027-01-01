@@ -10,8 +10,7 @@ import Timer from "@/components/sadhana/Timer";
 import { CompassWidget } from "@/components/sadhana/CompassWidget";
 import YtPlayer from "@/components/sadhana/YtPlayer";
 
-import { sadhana_details } from "@/lists/sadhana_list";
-import { mini_sadhana_details } from "@/lists/mini_sadhana_list";
+import { findPractice } from "@/lists/sadhana/catalog";
 
 export default function SadhanaContent() {
   const { id } = useParams<{ id: string }>();
@@ -23,7 +22,7 @@ export default function SadhanaContent() {
   const descriptionId = useId();
   const reduceMotion = useReducedMotion();
 
-  const sadhana = sadhana_details[id] ?? mini_sadhana_details[id];
+  const sadhana = findPractice(id);
 
   if (!sadhana) {
     return (

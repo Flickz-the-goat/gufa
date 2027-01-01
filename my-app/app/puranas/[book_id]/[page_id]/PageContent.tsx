@@ -4,29 +4,10 @@ import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import { apiUrl } from "@/lib/api-url";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, List } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useStatus } from "@/lib/status_context";
 
-interface Translation {
-  id: number;
-  text_id: number;
-  translation: string;
-}
-
-interface TextEntry {
-  id: number;
-  page_id: number;
-  type: "title" | "speaker" | "text";
-  text: string;
-  translation: Translation | null;
-}
-
-interface PageContent {
-  page_id: number;
-  book_id: number;
-  page_number: number;
-  content: TextEntry[];
-}
+import type { PageContent } from "@/lib/books/types";
 
 export default function Page() {
   const { page_id } = useParams<{ page_id: string }>();
