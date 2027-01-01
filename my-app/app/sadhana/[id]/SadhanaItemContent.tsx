@@ -6,9 +6,9 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, ChevronDown } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
-import Timer from "@/components/Timer";
-import { CompassWidget } from "@/components/CompassWidget";
-import YtPlayer from "@/components/YtPlayer";
+import Timer from "@/components/sadhana/Timer";
+import { CompassWidget } from "@/components/sadhana/CompassWidget";
+import YtPlayer from "@/components/sadhana/YtPlayer";
 
 import { sadhana_details } from "@/lists/sadhana_list";
 import { mini_sadhana_details } from "@/lists/mini_sadhana_list";

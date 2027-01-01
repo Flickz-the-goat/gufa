@@ -1,8 +1,8 @@
-import BigCard from "@/components/BigCard";
-import DayView from "@/components/DayView";
-import Calendar from "@/components/Calendar";
-import HomeScenery from "@/components/HomeScenery";
-import HomeIntro from "@/components/HomeIntro";
+import BigCard from "@/components/home/BigCard";
+import DayView from "@/components/home/DayView";
+import Calendar from "@/components/logs/Calendar";
+import HomeScenery from "@/components/home/HomeScenery";
+import HomeIntro from "@/components/home/HomeIntro";
 
 export default function Home() {
   return (

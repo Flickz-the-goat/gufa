@@ -12,8 +12,8 @@ import {
 } from "framer-motion";
 
 import { useLogs } from "@/lib/log_context";
-import { CtaCard } from "@/components/CtaCard";
-import LogModal from "./LogModal";
+import { CtaCard } from "./CtaCard";
+import LogModal from "@/components/logs/LogModal";
 import { todo_list } from "@/lists/todo_list";
 import { getHinduTithi, type TithiType } from "@/lib/tithi";
 import { titleIntro } from "./HomeIntro";

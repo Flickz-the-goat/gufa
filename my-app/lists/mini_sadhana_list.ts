@@ -1,4 +1,4 @@
-import { ListType } from "@/components/List"
+import { ListType } from "@/components/shared/List"
 import { SadhanaDetails } from "./sadhana_list"
 import { devi_stuti_translated } from "@/lib/devi_stuti_translation"
 

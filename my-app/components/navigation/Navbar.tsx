@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X, ArrowRight, Trash2 } from "lucide-react";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import { useStatus } from "@/lib/status_context";
-import ThemeToggle from "@/components/ThemeToggle";
+import ThemeToggle from "./ThemeToggle";
 
 const navigation = [
   { name: "Sadhana", endpoint: "/sadhana" },

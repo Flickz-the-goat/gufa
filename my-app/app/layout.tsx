@@ -6,8 +6,8 @@ import { Bricolage_Grotesque, Anton } from "next/font/google";
 
 import "./globals.css";
 
-import Navbar from "@/components/Navbar";
-import BottomNav from "@/components/BottomNav";
+import Navbar from "@/components/navigation/Navbar";
+import BottomNav from "@/components/navigation/BottomNav";
 
 import { PrakritiProvider } from "@/lib/prakriti_context";
 import { LogsProvider } from "@/lib/log_context";

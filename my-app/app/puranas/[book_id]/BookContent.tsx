@@ -1,5 +1,5 @@
 "use client";
-import List, { ListType } from "@/components/List";
+import List, { ListType } from "@/components/shared/List";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";

@@ -1,4 +1,4 @@
-import { ListType } from "@/components/List"
+import { ListType } from "@/components/shared/List"
 
 export interface Steps {
   name: string,

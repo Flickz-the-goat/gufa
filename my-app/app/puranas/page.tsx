@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import { apiUrl } from "@/lib/api-url";
-import type { ListType } from "@/components/List";
+import type { ListType } from "@/components/shared/List";
 import styles from "./BooksPage.module.css";
 
 interface Book {

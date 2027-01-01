@@ -15,6 +15,7 @@ export function CtaCard({ layoutId, onClick, disabled, open }: CtaCardProps) {
 
   return (
     <motion.button
+      layoutId={layoutId}
       type="button"
       onClick={onClick}
       disabled={disabled}
