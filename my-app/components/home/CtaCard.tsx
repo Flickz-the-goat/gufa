@@ -47,7 +47,7 @@ export function CtaCard({ layoutId, onClick, disabled, open }: CtaCardProps) {
       <span
         className="
           font-display uppercase
-          text-lg leading-none tracking-wide
+          text-md leading-none tracking-wide
         "
       >
         Feed the fire

@@ -59,15 +59,7 @@ export default function SacredGeometry({
           />
 
           {/* Fine central axis, like an astronomical diagram. */}
-          <path d="M420 55V178" opacity=".65" />
-          <circle
-            cx="420"
-            cy="125"
-            r="4.5"
-            fill="var(--geometry-ink, #FFE3B0)"
-            stroke="none"
-          />
-          <path d="M378 97L420 55L462 97" opacity=".48" />
+          <path d="M420 55V400" opacity=".65" />
         </g>
       )}
 

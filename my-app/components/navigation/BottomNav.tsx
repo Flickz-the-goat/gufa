@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
+import { Flower, Book, Home } from "lucide-react";
 
 const navigation = [
   { href: "/", label: "Home", icon: "home" },
@@ -14,51 +15,16 @@ type IconName = (typeof navigation)[number]["icon"];
 
 function NavIcon({ name, active }: { name: IconName; active: boolean }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={active ? 2.3 : 1.8}
-      strokeLinejoin={name === "books" ? "miter" : "round"}
-      strokeLinecap="round"
-      aria-hidden="true"
-      className="size-6"
-    >
+    <div aria-hidden="true" className="size-6">
       {/* Rounded cave */}
-      {name === "home" && (
-        <path
-          d="
-            M3 21
-            C3 15 4.5 10 7.5 6.5
-            Q10 3 12 3
-            Q15 3 17 7
-            C20 11 21 16 21 21
-            Z
-          "
-        />
-      )}
+      {name === "home" && <Home />}
 
       {/* Books */}
-      {name === "books" && (
-        <>
-          <rect x="3" y="4" width="5" height="17" />
-          <rect x="9" y="4" width="5" height="17" />
-          <rect x="15" y="4" width="6" height="17" />
-          <path d="M3 9H8 M9 9H14 M15 9H21" />
-        </>
-      )}
+      {name === "books" && <Book />}
 
       {/* Lotus */}
-      {name === "sadhana" && (
-        <>
-          <path d="M12 21C7 16 7 9 12 3C17 9 17 16 12 21Z" />
-
-          <path d="M12 21C5.5 21 2.5 16 2 10C7 11 10 15 12 21Z" />
-
-          <path d="M12 21C18.5 21 21.5 16 22 10C17 11 14 15 12 21Z" />
-        </>
-      )}
-    </svg>
+      {name === "sadhana" && <Flower />}
+    </div>
   );
 }
 export default function BottomNav() {
@@ -98,7 +64,8 @@ export default function BottomNav() {
           const active =
             href === "/"
               ? pathname === "/"
-              : pathname === href || pathname.startsWith(`${href}/`) ||
+              : pathname === href ||
+                pathname.startsWith(`${href}/`) ||
                 (icon === "books" && pathname.startsWith("/puranas/"));
 
           return (
@@ -130,14 +97,14 @@ export default function BottomNav() {
               >
                 <NavIcon name={icon} active={active} />
 
-                <span
-                  className={`
-                    text-xs tracking-tight
-                    ${active ? "font-extrabold" : "font-semibold"}
-                  `}
-                >
-                  {label}
-                </span>
+                {/*   <span */}
+                {/*     className={` */}
+                {/*       text-xs tracking-tight */}
+                {/*       ${active ? "font-extrabold" : "font-semibold"} */}
+                {/*     `} */}
+                {/*   > */}
+                {/*     {label} */}
+                {/*   </span> */}
               </motion.div>
 
               {/* Sliding active underline */}

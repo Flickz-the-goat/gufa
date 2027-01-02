@@ -278,7 +278,7 @@ export default function LogModal({
                       {completed ? (
                         <Check
                           size={18}
-                          className="shrink-0 text-foreground"
+                          className="shrink-0 text-green-500"
                           aria-label="Completed"
                         />
                       ) : (
@@ -298,20 +298,19 @@ export default function LogModal({
 
         {/* Actions */}
         {!finished ? (
-          <div className="flex gap-3">
+          <div className="flex gap-3 justify-between items-center ">
             <motion.button
               type="button"
               whileTap={{ scale: 0.94 }}
               disabled={transitioning}
               onClick={() => handleSwipe(false)}
               className="
-                flex flex-1 items-center justify-center gap-2
-                rounded-full border border-border bg-secondary
+                flex flex-[0.5] items-center justify-center gap-2
+                rounded-lg border border-border bg-secondary
                 py-3 text-sm font-bold disabled:opacity-50
               "
             >
-              <ArrowLeft size={18} />
-              Not Done
+              <X size={18} />
             </motion.button>
 
             <motion.button
@@ -321,13 +320,12 @@ export default function LogModal({
               onClick={() => handleSwipe(true)}
               className="
                 flex flex-1 items-center justify-center gap-2
-                rounded-full bg-primary py-3 text-sm
+                rounded-lg bg-primary py-3 text-sm
                 font-bold text-primary-foreground
                 disabled:opacity-50
               "
             >
-              Done
-              <ArrowRight size={18} />
+              <Check size={18} />
             </motion.button>
           </div>
         ) : (
@@ -340,8 +338,8 @@ export default function LogModal({
               onClick={logToday}
               disabled={loading}
               className="
-                flex w-full items-center justify-between
-                rounded-full bg-primary px-5 py-3
+                flex w-full items-center justify-center
+                rounded-lg bg-primary px-5 py-3
                 font-bold text-primary-foreground
                 disabled:opacity-50
               "
@@ -358,8 +356,6 @@ export default function LogModal({
                           })
                     }`}
               </span>
-
-              <ArrowRight size={20} />
             </motion.button>
           </>
         )}

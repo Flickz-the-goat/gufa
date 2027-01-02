@@ -178,16 +178,6 @@ export default function Navbar() {
                       >
                         {item.name}
                       </motion.span>
-
-                      <ArrowRight
-                        size={28}
-                        strokeWidth={1.5}
-                        className="
-                          shrink-0 transition-transform duration-300
-                          group-hover:-rotate-45
-                          group-hover:translate-x-1
-                        "
-                      />
                     </Link>
                   </motion.div>
                 ))}
@@ -240,17 +230,13 @@ export default function Navbar() {
                         className="flex items-center justify-between gap-4 select-none"
                       >
                         <span className="flex min-w-0 flex-col gap-1">
-                          <span className="wrap-anywhere font-display text-3xl leading-tight">
+                          <span className="wrap-anywhere font-display text-2xl leading-tight line-clamp-1">
                             {item.book_name || `Book ${item.book_id}`}
                           </span>
                           <span className="text-sm font-semibold text-muted-foreground">
                             Page {item.page_num}
                           </span>
                         </span>
-
-                        <div className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
-                          <ArrowRight size={22} />
-                        </div>
                       </Link>
                     </motion.div>
 

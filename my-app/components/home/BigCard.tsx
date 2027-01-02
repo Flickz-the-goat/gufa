@@ -115,6 +115,7 @@ export default function BigCard() {
               {tithi?.fullName}
             </span>
 
+            {/* <span className="text-sm font-medium opacity-80">Consistency</span> */}
             <div
               className="
               font-extrabold leading-none tracking-tighter tabular-nums
@@ -134,10 +135,6 @@ export default function BigCard() {
                 <motion.span>{displayScore}</motion.span>
               )}
             </div>
-
-            <span className="text-sm font-medium opacity-80">
-              Tapasya score
-            </span>
 
             <div
               role="progressbar"

@@ -173,7 +173,7 @@ export default function Calendar() {
     <LayoutGroup id="sadhana-calendar">
       <section className="flex w-full flex-col gap-4 pb-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-4xl font-extrabold tracking-tight">
+          <h2 className="text-3xl font-extrabold tracking-tight">
             Sadhana activity
           </h2>
 
